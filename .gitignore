@@ -18,6 +18,10 @@
 !/polycrew_bridge/adapters/
 /polycrew_bridge/adapters/*
 !/polycrew_bridge/adapters/*.py
+!/polycrew_bridge/knowledge/
+/polycrew_bridge/knowledge/*
+!/polycrew_bridge/knowledge/*.md
+!/polycrew_bridge/knowledge/*.json
 !/tests/
 /tests/*
 !/tests/test_*.py

@@ -1,0 +1,932 @@
+[
+  {
+    "id": "ig-portrait",
+    "platform": "Instagram",
+    "use": "Feed post or carousel slide, portrait 4:5",
+    "width": 1080,
+    "height": 1350,
+    "safe_zone": {
+      "top": 64,
+      "right": 74,
+      "bottom": 64,
+      "left": 74
+    },
+    "source_url": "https://help.instagram.com/1631821640426723",
+    "read_on": "2026-09-23",
+    "confidence": "official",
+    "note": "The profile grid shows a 3:4 centre crop that trims 34 px from each side; the safe zone includes that trim."
+  },
+  {
+    "id": "ig-3x4",
+    "platform": "Instagram",
+    "use": "Feed post, portrait 3:4 (the tallest feed ratio)",
+    "width": 1080,
+    "height": 1440,
+    "safe_zone": {
+      "top": 64,
+      "right": 64,
+      "bottom": 64,
+      "left": 64
+    },
+    "source_url": "https://help.instagram.com/1631821640426723",
+    "read_on": "2026-09-23",
+    "confidence": "official",
+    "note": "The profile grid shows this ratio whole."
+  },
+  {
+    "id": "ig-square",
+    "platform": "Instagram",
+    "use": "Feed post, square",
+    "width": 1080,
+    "height": 1080,
+    "safe_zone": {
+      "top": 60,
+      "right": 60,
+      "bottom": 60,
+      "left": 60
+    },
+    "source_url": "https://help.instagram.com/1631821640426723",
+    "read_on": "2026-09-23",
+    "confidence": "official",
+    "note": "The 3:4 profile grid shows only the centre 810 px of the width (x 135 to 945): keep the headline there."
+  },
+  {
+    "id": "ig-landscape",
+    "platform": "Instagram",
+    "use": "Feed post, landscape 1.91:1",
+    "width": 1080,
+    "height": 566,
+    "safe_zone": {
+      "top": 40,
+      "right": 60,
+      "bottom": 40,
+      "left": 60
+    },
+    "source_url": "https://help.instagram.com/1631821640426723",
+    "read_on": "2026-09-23",
+    "confidence": "official",
+    "note": "Smallest picture in the feed and the grid keeps only a centre strip: avoid text."
+  },
+  {
+    "id": "ig-story",
+    "platform": "Instagram",
+    "use": "Story, full-screen 9:16 (organic)",
+    "width": 1080,
+    "height": 1920,
+    "safe_zone": {
+      "top": 270,
+      "right": 65,
+      "bottom": 340,
+      "left": 65
+    },
+    "source_url": "https://www.outfy.com/blog/instagram-safe-zone/",
+    "read_on": "2026-09-23",
+    "confidence": "practice (secondary sources; the source data asks for a check against Meta's Stories ad guide)",
+    "note": "Top and bottom bands hold the progress bar, avatar and reply bar. The Stories ad zone (meta-ad-story) is the conservative alternative."
+  },
+  {
+    "id": "ig-reel-cover",
+    "platform": "Instagram",
+    "use": "Reel cover frame, 9:16",
+    "width": 1080,
+    "height": 1920,
+    "safe_zone": {
+      "top": 285,
+      "right": 74,
+      "bottom": 285,
+      "left": 74
+    },
+    "source_url": "https://sproutsocial.com/insights/social-media-image-sizes-guide/",
+    "read_on": "2026-09-23",
+    "confidence": "third-party guides",
+    "note": "The profile grid shows the centre 1080 x 1440 of the cover: keep the title between y 285 and 1635."
+  },
+  {
+    "id": "ig-profile",
+    "platform": "Instagram",
+    "use": "Profile picture, shown as a circle",
+    "width": 320,
+    "height": 320,
+    "safe_zone": {
+      "top": 32,
+      "right": 32,
+      "bottom": 32,
+      "left": 32
+    },
+    "source_url": "https://blog.hootsuite.com/social-media-image-sizes-guide/",
+    "read_on": "2026-09-24",
+    "confidence": "widely-cited",
+    "note": "Instagram publishes no size; 320 is the size the guides agree on. Mark only, no text; corners are cut off."
+  },
+  {
+    "id": "meta-ad-feed",
+    "platform": "Meta ads",
+    "use": "Feed image ad on Instagram and Facebook, 4:5",
+    "width": 1440,
+    "height": 1800,
+    "safe_zone": {
+      "top": 85,
+      "right": 85,
+      "bottom": 85,
+      "left": 85
+    },
+    "source_url": "https://www.facebook.com/business/ads-guide/update/image/instagram-feed",
+    "read_on": "2026-09-23",
+    "confidence": "official",
+    "note": "Facebook feed image ads take the same size. On Instagram feed ads that are not 9:16, Meta asks for the bottom and side edges to be kept clear."
+  },
+  {
+    "id": "meta-ad-story",
+    "platform": "Meta ads",
+    "use": "Stories and Reels image ad, 9:16",
+    "width": 1440,
+    "height": 2560,
+    "safe_zone": {
+      "top": 358,
+      "right": 86,
+      "bottom": 896,
+      "left": 86
+    },
+    "source_url": "https://www.facebook.com/business/ads-guide/update/image/instagram-story",
+    "read_on": "2026-09-23",
+    "confidence": "official",
+    "note": "Keep 14 percent at the top, 35 percent at the bottom and 6 percent at each side free of text and logos."
+  },
+  {
+    "id": "fb-feed",
+    "platform": "Facebook",
+    "use": "Feed post, portrait 4:5",
+    "width": 1080,
+    "height": 1350,
+    "safe_zone": {
+      "top": 64,
+      "right": 64,
+      "bottom": 64,
+      "left": 64
+    },
+    "source_url": "https://sproutsocial.com/insights/social-media-image-sizes-guide/",
+    "read_on": "2026-09-23",
+    "confidence": "widely-cited (Facebook publishes no organic feed size)",
+    "note": "Facebook publishes no organic feed size; this is the widely cited one."
+  },
+  {
+    "id": "fb-cover",
+    "platform": "Facebook",
+    "use": "Page cover",
+    "width": 1702,
+    "height": 630,
+    "safe_zone": {
+      "top": 20,
+      "right": 190,
+      "bottom": 40,
+      "left": 40,
+      "keep_out": [
+        [
+          0,
+          462,
+          660,
+          630
+        ]
+      ]
+    },
+    "source_url": "https://www.facebook.com/help/125379114252045",
+    "read_on": "2026-09-23",
+    "confidence": "official size; avatar keep-out measured on the live site",
+    "note": "Desktop and phone crop it differently, and the profile picture covers the lower left (keep-out). Keep the message in the centre band."
+  },
+  {
+    "id": "fb-profile",
+    "platform": "Facebook",
+    "use": "Profile picture of a Page or a person, shown as a circle",
+    "width": 320,
+    "height": 320,
+    "safe_zone": {
+      "top": 32,
+      "right": 32,
+      "bottom": 32,
+      "left": 32
+    },
+    "source_url": "https://www.facebook.com/help/125379114252045",
+    "read_on": "2026-09-24",
+    "confidence": "official",
+    "note": "Displayed much smaller than the file; PNG keeps a logo's edges clean."
+  },
+  {
+    "id": "li-landscape",
+    "platform": "LinkedIn",
+    "use": "Single-image post or ad, landscape 1.91:1",
+    "width": 1200,
+    "height": 628,
+    "safe_zone": {
+      "top": 48,
+      "right": 60,
+      "bottom": 48,
+      "left": 60
+    },
+    "source_url": "https://www.linkedin.com/help/lms/answer/a426534",
+    "read_on": "2026-09-23",
+    "confidence": "official"
+  },
+  {
+    "id": "li-square",
+    "platform": "LinkedIn",
+    "use": "Single-image post or ad, square",
+    "width": 1200,
+    "height": 1200,
+    "safe_zone": {
+      "top": 66,
+      "right": 66,
+      "bottom": 66,
+      "left": 66
+    },
+    "source_url": "https://www.linkedin.com/help/lms/answer/a426534",
+    "read_on": "2026-09-23",
+    "confidence": "official"
+  },
+  {
+    "id": "li-portrait",
+    "platform": "LinkedIn",
+    "use": "Single-image post, vertical 4:5",
+    "width": 1080,
+    "height": 1350,
+    "safe_zone": {
+      "top": 64,
+      "right": 64,
+      "bottom": 64,
+      "left": 64
+    },
+    "source_url": "https://www.linkedin.com/help/lms/answer/a426534",
+    "read_on": "2026-09-23",
+    "confidence": "official",
+    "note": "Vertical image ads are recommended at 720 x 900 and show on mobile only."
+  },
+  {
+    "id": "li-profile-cover",
+    "platform": "LinkedIn",
+    "use": "Personal profile banner",
+    "width": 1584,
+    "height": 396,
+    "safe_zone": {
+      "top": 40,
+      "right": 60,
+      "bottom": 40,
+      "left": 520,
+      "keep_out": [
+        [
+          0,
+          198,
+          475,
+          396
+        ]
+      ]
+    },
+    "source_url": "https://www.linkedin.com/help/linkedin/answer/a568217",
+    "read_on": "2026-09-23",
+    "confidence": "official size; safe zone and avatar keep-out are estimates",
+    "note": "The profile photo covers the lower left; LinkedIn publishes no geometry for that overlap."
+  },
+  {
+    "id": "li-company-cover",
+    "platform": "LinkedIn",
+    "use": "Company Page cover",
+    "width": 1512,
+    "height": 256,
+    "safe_zone": {
+      "top": 30,
+      "right": 60,
+      "bottom": 30,
+      "left": 60
+    },
+    "source_url": "https://www.linkedin.com/help/linkedin/answer/a563309",
+    "read_on": "2026-09-23",
+    "confidence": "official",
+    "note": "May be trimmed on either axis: keep key content centred and away from the lower right."
+  },
+  {
+    "id": "li-profile-photo",
+    "platform": "LinkedIn",
+    "use": "Profile photo, shown as a circle",
+    "width": 800,
+    "height": 800,
+    "safe_zone": {
+      "top": 80,
+      "right": 80,
+      "bottom": 80,
+      "left": 80
+    },
+    "source_url": "https://www.linkedin.com/help/linkedin/answer/a549049",
+    "read_on": "2026-09-24",
+    "confidence": "official",
+    "note": "400 x 400 is the official minimum; 800 x 800 is common practice. Status frames cover the lower part of the circle."
+  },
+  {
+    "id": "li-company-logo",
+    "platform": "LinkedIn",
+    "use": "Company or Showcase Page logo",
+    "width": 400,
+    "height": 400,
+    "safe_zone": {
+      "top": 40,
+      "right": 40,
+      "bottom": 40,
+      "left": 40
+    },
+    "source_url": "https://www.linkedin.com/help/linkedin/answer/a563309",
+    "read_on": "2026-09-24",
+    "confidence": "official",
+    "note": "Shown on light and dark backgrounds: use an opaque tile, not a dark mark on transparency. Mark only."
+  },
+  {
+    "id": "li-article-cover",
+    "platform": "LinkedIn",
+    "use": "Article or newsletter edition cover, 16:9",
+    "width": 1920,
+    "height": 1080,
+    "safe_zone": {
+      "top": 96,
+      "right": 96,
+      "bottom": 96,
+      "left": 96
+    },
+    "source_url": "https://www.linkedin.com/help/linkedin/answer/a521719",
+    "read_on": "2026-09-24",
+    "confidence": "official",
+    "note": "The title is live text, so the cover needs few or no words."
+  },
+  {
+    "id": "li-event-cover",
+    "platform": "LinkedIn",
+    "use": "Event cover, 16:9",
+    "width": 1280,
+    "height": 720,
+    "safe_zone": {
+      "top": 48,
+      "right": 64,
+      "bottom": 48,
+      "left": 64
+    },
+    "source_url": "https://www.linkedin.com/help/linkedin/answer/a554183",
+    "read_on": "2026-09-23",
+    "confidence": "official"
+  },
+  {
+    "id": "x-post",
+    "platform": "X",
+    "use": "In-stream image post, 16:9",
+    "width": 1600,
+    "height": 900,
+    "safe_zone": {
+      "top": 60,
+      "right": 80,
+      "bottom": 60,
+      "left": 80
+    },
+    "source_url": "https://help.x.com/en/using-x/posting-gifs-and-pictures",
+    "read_on": "2026-09-23",
+    "confidence": "official",
+    "note": "The research read the official help page through a search result. Shown about 310 px wide on a phone."
+  },
+  {
+    "id": "x-header",
+    "platform": "X",
+    "use": "Profile header, 3:1",
+    "width": 1500,
+    "height": 500,
+    "safe_zone": {
+      "top": 60,
+      "right": 60,
+      "bottom": 60,
+      "left": 400,
+      "keep_out": [
+        [
+          0,
+          330,
+          400,
+          500
+        ]
+      ]
+    },
+    "source_url": "https://help.x.com/en/managing-your-account/common-issues-when-uploading-profile-photo",
+    "read_on": "2026-09-23",
+    "confidence": "official size and crop; avatar keep-out measured",
+    "note": "Top and bottom 60 px may be cropped; the avatar covers the lower left (keep-out)."
+  },
+  {
+    "id": "x-profile",
+    "platform": "X",
+    "use": "Profile photo",
+    "width": 400,
+    "height": 400,
+    "safe_zone": {
+      "top": 40,
+      "right": 40,
+      "bottom": 40,
+      "left": 40
+    },
+    "source_url": "https://help.x.com/en/managing-your-account/common-issues-when-uploading-profile-photo",
+    "read_on": "2026-09-24",
+    "confidence": "official",
+    "note": "A circle for most accounts; verified organisations show a rounded square."
+  },
+  {
+    "id": "yt-thumbnail",
+    "platform": "YouTube",
+    "use": "Video thumbnail, 16:9",
+    "width": 1280,
+    "height": 720,
+    "safe_zone": {
+      "top": 40,
+      "right": 40,
+      "bottom": 40,
+      "left": 40,
+      "keep_out": [
+        [
+          1010,
+          565,
+          1280,
+          720
+        ]
+      ]
+    },
+    "source_url": "https://support.google.com/youtube/answer/72431",
+    "read_on": "2026-09-23",
+    "confidence": "official size; duration-badge keep-out measured",
+    "note": "The duration badge covers the lower right (keep-out). YouTube also accepts and recommends larger 16:9 files up to 3840 x 2160."
+  },
+  {
+    "id": "yt-banner",
+    "platform": "YouTube",
+    "use": "Channel banner",
+    "width": 2560,
+    "height": 1440,
+    "safe_zone": {
+      "top": 508,
+      "right": 507,
+      "bottom": 509,
+      "left": 507
+    },
+    "source_url": "https://support.google.com/youtube/answer/10456525",
+    "read_on": "2026-09-23",
+    "confidence": "official",
+    "note": "Only the centre 1546 x 423 shows on every device: text and logo go there. TVs show the whole image."
+  },
+  {
+    "id": "yt-shorts-thumb",
+    "platform": "YouTube",
+    "use": "Shorts thumbnail, 9:16",
+    "width": 1080,
+    "height": 1920,
+    "safe_zone": {
+      "top": 380,
+      "right": 60,
+      "bottom": 380,
+      "left": 60,
+      "keep_out": [
+        [
+          0,
+          0,
+          1080,
+          150
+        ],
+        [
+          0,
+          1770,
+          1080,
+          1920
+        ]
+      ]
+    },
+    "source_url": "https://support.google.com/youtube/answer/72431",
+    "read_on": "2026-09-23",
+    "confidence": "official",
+    "note": "Web shelves show a centred 2:3 crop, so the top and bottom 150 px are keep-outs."
+  },
+  {
+    "id": "yt-profile",
+    "platform": "YouTube",
+    "use": "Channel profile picture, shown as a circle",
+    "width": 800,
+    "height": 800,
+    "safe_zone": {
+      "top": 80,
+      "right": 80,
+      "bottom": 80,
+      "left": 80
+    },
+    "source_url": "https://support.google.com/youtube/answer/10456525",
+    "read_on": "2026-09-24",
+    "confidence": "official",
+    "note": "Rendered at 98 x 98 in places: mark only."
+  },
+  {
+    "id": "yt-watermark",
+    "platform": "YouTube",
+    "use": "Video watermark (branding mark in the player)",
+    "width": 150,
+    "height": 150,
+    "safe_zone": {
+      "top": 15,
+      "right": 15,
+      "bottom": 15,
+      "left": 15
+    },
+    "source_url": "https://support.google.com/youtube/answer/10456525",
+    "read_on": "2026-09-24",
+    "confidence": "official",
+    "note": "Square, at least 150 x 150. Use a one-colour, high-contrast mark on transparency that reads over any footage."
+  },
+  {
+    "id": "tiktok",
+    "platform": "TikTok",
+    "use": "Vertical video frame, also used as the cover frame",
+    "width": 1080,
+    "height": 1920,
+    "safe_zone": {
+      "top": 140,
+      "right": 164,
+      "bottom": 370,
+      "left": 60
+    },
+    "source_url": "https://developers.tiktok.com/doc/content-posting-api-media-transfer-guide",
+    "read_on": "2026-09-23",
+    "confidence": "official size; safe zone from third-party measurements",
+    "note": "The app's caption and buttons move with caption length: keep text in the centre."
+  },
+  {
+    "id": "tiktok-photo",
+    "platform": "TikTok",
+    "use": "Photo Mode slide, 9:16 (the first slide is the cover)",
+    "width": 1080,
+    "height": 1920,
+    "safe_zone": {
+      "top": 140,
+      "right": 164,
+      "bottom": 370,
+      "left": 60
+    },
+    "source_url": "https://developers.tiktok.com/doc/content-posting-api-media-transfer-guide",
+    "read_on": "2026-09-24",
+    "confidence": "official",
+    "note": "Same third-party safe zone as the video frame."
+  },
+  {
+    "id": "tiktok-profile",
+    "platform": "TikTok",
+    "use": "Profile photo, shown as a circle",
+    "width": 200,
+    "height": 200,
+    "safe_zone": {
+      "top": 20,
+      "right": 20,
+      "bottom": 20,
+      "left": 20
+    },
+    "source_url": "https://www.tiktok.com/support/faq_detail?id=7581821549855038008",
+    "read_on": "2026-09-24",
+    "confidence": "widely-cited",
+    "note": "200 x 200 is the size the guides give; mark only, no text."
+  },
+  {
+    "id": "pin-standard",
+    "platform": "Pinterest",
+    "use": "Standard Pin, 2:3",
+    "width": 1000,
+    "height": 1500,
+    "safe_zone": {
+      "top": 60,
+      "right": 60,
+      "bottom": 60,
+      "left": 60
+    },
+    "source_url": "https://help.pinterest.com/en/business/article/pinterest-product-specs",
+    "read_on": "2026-09-23",
+    "confidence": "official",
+    "note": "Pins show narrow in a two-column phone feed: small text is hard to read there."
+  },
+  {
+    "id": "pin-square",
+    "platform": "Pinterest",
+    "use": "Square Pin, 1:1",
+    "width": 1000,
+    "height": 1000,
+    "safe_zone": {
+      "top": 60,
+      "right": 60,
+      "bottom": 60,
+      "left": 60
+    },
+    "source_url": "https://help.pinterest.com/en/business/article/pinterest-product-specs",
+    "read_on": "2026-09-24",
+    "confidence": "widely-cited",
+    "note": "1:1 is an official ratio for some Pin formats; 1000 x 1000 is the size the guides use for image Pins."
+  },
+  {
+    "id": "pin-9x16",
+    "platform": "Pinterest",
+    "use": "Full-screen Pin, 9:16",
+    "width": 1080,
+    "height": 1920,
+    "safe_zone": {
+      "top": 270,
+      "right": 195,
+      "bottom": 790,
+      "left": 65
+    },
+    "source_url": "https://help.pinterest.com/en/business/article/pinterest-product-specs",
+    "read_on": "2026-09-23",
+    "confidence": "official",
+    "note": "Official organic 9:16 safe zone."
+  },
+  {
+    "id": "threads-post",
+    "platform": "Threads",
+    "use": "Image post, 4:5",
+    "width": 1080,
+    "height": 1350,
+    "safe_zone": {
+      "top": 64,
+      "right": 64,
+      "bottom": 64,
+      "left": 64
+    },
+    "source_url": "https://developers.facebook.com/docs/threads/overview",
+    "read_on": "2026-09-23",
+    "confidence": "official",
+    "note": "Media sits beside an avatar gutter, so it shows narrower than the screen."
+  },
+  {
+    "id": "bsky-post",
+    "platform": "Bluesky",
+    "use": "Image post",
+    "width": 1080,
+    "height": 1350,
+    "safe_zone": {
+      "top": 54,
+      "right": 54,
+      "bottom": 54,
+      "left": 54
+    },
+    "source_url": "https://github.com/bluesky-social/social-app/blob/main/src/lib/constants.ts",
+    "read_on": "2026-09-24",
+    "confidence": "official (the app's source code)",
+    "note": "Up to four images per post; a single image shows at its own ratio up to 1:2."
+  },
+  {
+    "id": "bsky-banner",
+    "platform": "Bluesky",
+    "use": "Profile banner, 3:1",
+    "width": 1500,
+    "height": 500,
+    "safe_zone": {
+      "top": 63,
+      "right": 125,
+      "bottom": 63,
+      "left": 125,
+      "keep_out": [
+        [
+          0,
+          320,
+          480,
+          500
+        ]
+      ]
+    },
+    "source_url": "https://github.com/bluesky-social/atproto/blob/main/lexicons/app/bsky/actor/profile.json",
+    "read_on": "2026-09-24",
+    "confidence": "official (the protocol's schema)",
+    "note": "Desktop and phone crop it differently, and the avatar covers the lower left (keep-out)."
+  },
+  {
+    "id": "mastodon-header",
+    "platform": "Mastodon",
+    "use": "Profile header",
+    "width": 1500,
+    "height": 500,
+    "safe_zone": {
+      "top": 50,
+      "right": 60,
+      "bottom": 50,
+      "left": 60,
+      "keep_out": [
+        [
+          38,
+          242,
+          380,
+          500
+        ]
+      ]
+    },
+    "source_url": "https://docs.joinmastodon.org/user/profile/",
+    "read_on": "2026-09-24",
+    "confidence": "official",
+    "note": "Servers and apps crop it differently, and the avatar covers the lower left (keep-out): keep text in the centre band."
+  },
+  {
+    "id": "og-image",
+    "platform": "Open Graph (web)",
+    "use": "Link preview image for pages shared on social apps and chats",
+    "width": 1200,
+    "height": 630,
+    "safe_zone": {
+      "top": 60,
+      "right": 60,
+      "bottom": 60,
+      "left": 60
+    },
+    "source_url": "https://developers.facebook.com/docs/sharing/webmasters/images/",
+    "read_on": "2026-09-23",
+    "confidence": "official size; safe zone is a heuristic",
+    "note": "Some apps crop it to 1:1 or 2:1: keep the core in the centre. Declare og:image:width and og:image:height."
+  },
+  {
+    "id": "blog-featured",
+    "platform": "Web",
+    "use": "Blog or article featured image, 16:9",
+    "width": 1200,
+    "height": 675,
+    "safe_zone": {
+      "top": 40,
+      "right": 140,
+      "bottom": 40,
+      "left": 140
+    },
+    "source_url": "https://developers.google.com/search/docs/appearance/google-discover",
+    "read_on": "2026-09-24",
+    "confidence": "official",
+    "note": "Google Discover asks for 1200 px or wider at 16:9 and no logo-only or text-heavy images. The safe box survives the 3:2 and 1.91:1 crops that blog themes and link cards apply."
+  },
+  {
+    "id": "devto-cover",
+    "platform": "DEV (dev.to)",
+    "use": "Article cover image",
+    "width": 1000,
+    "height": 420,
+    "safe_zone": {
+      "top": 24,
+      "right": 40,
+      "bottom": 24,
+      "left": 40
+    },
+    "source_url": "https://dev.to/p/editor_guide",
+    "read_on": "2026-09-24",
+    "confidence": "official",
+    "note": "Covers are cropped to this size."
+  },
+  {
+    "id": "ph-thumbnail",
+    "platform": "Product Hunt",
+    "use": "Product thumbnail",
+    "width": 240,
+    "height": 240,
+    "safe_zone": {
+      "top": 12,
+      "right": 12,
+      "bottom": 12,
+      "left": 12
+    },
+    "source_url": "https://help.producthunt.com/en/articles/479557-how-to-post-a-product",
+    "read_on": "2026-09-24",
+    "confidence": "official (the help page was read from a Wayback Machine copy dated 2024-03-13)",
+    "note": "GIF is allowed, under 3 MB."
+  },
+  {
+    "id": "ph-gallery",
+    "platform": "Product Hunt",
+    "use": "Gallery image",
+    "width": 1270,
+    "height": 760,
+    "safe_zone": {
+      "top": 40,
+      "right": 60,
+      "bottom": 40,
+      "left": 60
+    },
+    "source_url": "https://help.producthunt.com/en/articles/479557-how-to-post-a-product",
+    "read_on": "2026-09-24",
+    "confidence": "official (the help page was read from a Wayback Machine copy dated 2024-03-13)",
+    "note": "The gallery needs two or more images."
+  },
+  {
+    "id": "favicon-32",
+    "platform": "Browsers",
+    "use": "favicon.ico at 32 x 32",
+    "width": 32,
+    "height": 32,
+    "safe_zone": null,
+    "source_url": "https://evilmartians.com/chronicles/how-to-favicon-in-2021-six-files-that-fit-most-needs",
+    "read_on": "2026-09-24",
+    "confidence": "official (Google) + practitioner (Evil Martians)",
+    "note": "Google Search also reads the site's favicon (https://developers.google.com/search/docs/appearance/favicon-in-search). Tabs show it at 16 CSS px: one letter or a mark, no words."
+  },
+  {
+    "id": "favicon-svg",
+    "platform": "Browsers",
+    "use": "SVG favicon that can switch for dark mode",
+    "width": 32,
+    "height": 32,
+    "safe_zone": null,
+    "source_url": "https://evilmartians.com/chronicles/how-to-favicon-in-2021-six-files-that-fit-most-needs",
+    "read_on": "2026-09-24",
+    "confidence": "practitioner",
+    "note": "The size is a viewBox, not pixels. Ship favicon.ico as well for browsers without SVG icon support."
+  },
+  {
+    "id": "apple-touch-icon",
+    "platform": "Apple devices",
+    "use": "Home-screen icon for a website (apple-touch-icon)",
+    "width": 180,
+    "height": 180,
+    "safe_zone": {
+      "top": 20,
+      "right": 20,
+      "bottom": 20,
+      "left": 20
+    },
+    "source_url": "https://evilmartians.com/chronicles/how-to-favicon-in-2021-six-files-that-fit-most-needs",
+    "read_on": "2026-09-24",
+    "confidence": "practitioner",
+    "note": "Solid background; the art sits about 20 px in from each edge."
+  },
+  {
+    "id": "pwa-icon-192",
+    "platform": "Web app manifest",
+    "use": "Home-screen icon for an installed web app",
+    "width": 192,
+    "height": 192,
+    "safe_zone": null,
+    "source_url": "https://evilmartians.com/chronicles/how-to-favicon-in-2021-six-files-that-fit-most-needs",
+    "read_on": "2026-09-24",
+    "confidence": "practitioner",
+    "note": "Text-free; same art as the 512 icon."
+  },
+  {
+    "id": "pwa-icon-512",
+    "platform": "Web app manifest",
+    "use": "Large icon for an installed web app (splash screen)",
+    "width": 512,
+    "height": 512,
+    "safe_zone": null,
+    "source_url": "https://evilmartians.com/chronicles/how-to-favicon-in-2021-six-files-that-fit-most-needs",
+    "read_on": "2026-09-24",
+    "confidence": "practitioner",
+    "note": "Same art as the 192 icon."
+  },
+  {
+    "id": "pwa-maskable-512",
+    "platform": "Web app manifest",
+    "use": "Maskable icon that the system crops to its own shape",
+    "width": 512,
+    "height": 512,
+    "safe_zone": {
+      "top": 111,
+      "right": 111,
+      "bottom": 111,
+      "left": 111
+    },
+    "source_url": "https://web.dev/articles/maskable-icon",
+    "read_on": "2026-09-24",
+    "confidence": "official (web.dev)",
+    "note": "Keep important parts inside a centred circle with a radius of 40 percent of the width; the safe box is the square inside that circle. Fill the whole canvas with the background colour."
+  },
+  {
+    "id": "app-icon-1024",
+    "platform": "Apple platforms",
+    "use": "App icon master for iOS, iPadOS and macOS",
+    "width": 1024,
+    "height": 1024,
+    "safe_zone": null,
+    "source_url": "https://developer.apple.com/design/human-interface-guidelines/app-icons",
+    "read_on": "2026-09-24",
+    "confidence": "official",
+    "note": "The system masks the corners to its own shape. Keep the icon text-free."
+  },
+  {
+    "id": "play-icon-512",
+    "platform": "Google Play",
+    "use": "Store listing icon",
+    "width": 512,
+    "height": 512,
+    "safe_zone": null,
+    "source_url": "https://support.google.com/googleplay/android-developer/answer/9866151",
+    "read_on": "2026-09-24",
+    "confidence": "official",
+    "note": "32-bit PNG with alpha, at most 1024 KB."
+  },
+  {
+    "id": "play-feature-graphic",
+    "platform": "Google Play",
+    "use": "Feature graphic at the top of the store listing",
+    "width": 1024,
+    "height": 500,
+    "safe_zone": {
+      "top": 76,
+      "right": 154,
+      "bottom": 76,
+      "left": 154
+    },
+    "source_url": "https://support.google.com/googleplay/android-developer/answer/9866151",
+    "read_on": "2026-09-24",
+    "confidence": "official",
+    "note": "Exactly 1024 x 500. Google's cut-off zones take about 15 percent from each side; it also serves as the cover of the preview video, and when the video does not autoplay a play button sits on top."
+  }
+]
