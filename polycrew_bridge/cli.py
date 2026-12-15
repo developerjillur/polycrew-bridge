@@ -9,7 +9,7 @@ import signal
 import subprocess
 import sys
 
-from . import brand, adapters, bench, book, core, council, eye, hosts, notes, registry, review, router, runs, view
+from . import brand, adapters, bench, book, core, council, eye, hosts, image, know, notes, registry, review, router, runs, view
 
 
 def _out(args, data, text):
@@ -790,6 +790,39 @@ def cmd_eye(args):
     return code
 
 
+def cmd_image(args):
+    act = args.image_cmd
+    if act == "knowledge":
+        if args.name:
+            sys.stdout.write((know.read(args.name) if args.full else know.core_rules(args.name) or know.read(args.name)).rstrip("\n") + "\n")
+        else:
+            sys.stdout.write("\n".join(know.names() + ["presets (platform-presets.json)"]) + "\n")
+        return 0
+    if act == "lint":
+        got = image.lint(" ".join(args.brief))
+        lines = ["REFUSED: " + r for r in got["refuse"]] + ["warning: " + w for w in got["warn"]] or ["clean: nothing to say about this brief"]
+        _out(args, got, "\n".join(lines))
+        return 1 if got["refuse"] else 0
+    if act == "resume":
+        job = image.wait(args.job, wait_s=args.wait)
+    else:
+        common = dict(by=args.by, out=args.out, aspect=args.aspect, refs=args.ref, final=args.final, judge=args.judge)
+        if act == "generate":
+            kw = dict(common, mode="generate", n=args.n)
+            text = " ".join(args.brief)
+        else:
+            kw = dict(common, mode="edit", edit_file=args.file, change=" ".join(args.change))
+            text = None
+        if args.dry_run:
+            d = image.dry_run(text, **kw)
+            _out(args, d, image.dry_text(d))
+            return 0
+        job = image.start(text, timeout_s=args.timeout, **kw)
+        job = image.wait(job["dir"], wait_s=args.wait)
+    _out(args, image.job_data(job), image.job_text(job))
+    return image.exit_code(job)
+
+
 def frames_ok(meta, text):
     from . import frames
     return frames.coverage(meta, text)[0]
@@ -1246,6 +1279,46 @@ def parser():
     _answer_flags(p)
     p.set_defaults(fn=cmd_eye)
 
+    p = sp.add_parser("image", help="make or edit a picture with the image tool of Codex or Antigravity, verified and judged",
+                      epilog=f"{brand.COMMAND} image generate \"a red apple on a wooden table, window light\" --dry-run | {brand.COMMAND} image generate "
+                             f"\"BRIEF\" --by agy --aspect 4:5 --n 2 | {brand.COMMAND} image edit pic.png \"make the cup blue\" | "
+                             f"{brand.COMMAND} image lint \"BRIEF\" | {brand.COMMAND} image knowledge image-craft")
+    isp = p.add_subparsers(dest="image_cmd")
+    for name, what in (("generate", "make one or more pictures from a brief"), ("edit", "change one thing in a picture")):
+        q = isp.add_parser(name, help=what)
+        if name == "generate":
+            q.add_argument("brief", nargs="+", help="what the picture shows, as a camera would record it")
+            q.add_argument("--n", type=int, default=1, help="how many takes, 1 to 4 (more than one turns the judge on)")
+        else:
+            q.add_argument("file", help="the picture to edit (kept as NAME-raw.* in the job folder)")
+            q.add_argument("change", nargs="+", help="the one change to make")
+        q.add_argument("--by", choices=("auto", "codex", "agy"), default="auto", help="the CLI whose image tool draws (auto: the router's first ready one)")
+        q.add_argument("--out", metavar="DIR", help="the job folder (default ./polycrew-images/<time>-<name>/)")
+        q.add_argument("--aspect", metavar="W:H", help="for example 4:5, 16:9, 1:1 (the tools take it as words and cannot set a size)")
+        q.add_argument("--ref", action="append", default=[], metavar="FILE[=ROLE]", help="a reference picture, up to 4 (repeatable)")
+        q.add_argument("--final", action="store_true", help="a picture that will be used: the judge is on")
+        q.add_argument("--judge", action=argparse.BooleanOptionalAction, default=None,
+                       help="a model of another family looks at the picture against the brief (default: off for one draft, on for edit, --n above 1 and --final)")
+        q.add_argument("--dry-run", action="store_true", help="print the prompt and the plan; start nothing and probe no CLI")
+        q.add_argument("--timeout", type=int, help="the time limit of one try in seconds")
+        q.add_argument("--wait", "-w", type=int, default=1800, help="seconds to wait for the picture (default 1800; 0 starts it and returns: `resume` goes on)")
+        q.add_argument("--json", action="store_true")
+        q.set_defaults(fn=cmd_image)
+    q = isp.add_parser("resume", help="go on with a job that was still working when a wait ended (nothing is started twice)")
+    q.add_argument("job", help="the job folder")
+    q.add_argument("--wait", "-w", type=int, default=1800)
+    q.add_argument("--json", action="store_true")
+    q.set_defaults(fn=cmd_image)
+    q = isp.add_parser("lint", help="what a brief says about itself, by code alone: no model, no CLI")
+    q.add_argument("brief", nargs="+")
+    q.add_argument("--json", action="store_true")
+    q.set_defaults(fn=cmd_image)
+    q = isp.add_parser("knowledge", help="the knowledge pack: its files, or one file's Core rules (the slice that goes into a prompt)")
+    q.add_argument("name", nargs="?")
+    q.add_argument("--full", action="store_true", help="the whole file, not only its Core rules")
+    q.set_defaults(fn=cmd_image)
+    p.set_defaults(fn=lambda a: (p.print_help(), 2)[1])
+
     p = sp.add_parser("ps", help="the agents that are waiting or working right now")
     p.add_argument("--json", action="store_true")
     p.set_defaults(fn=cmd_ps)
@@ -1441,7 +1514,7 @@ def spell_out(argv):
     for i, a in enumerate(words):
         if a in _OPTIONAL and (i + 1 >= len(words) or not _own_value(_OPTIONAL[a][1], words[i + 1])):
             out.append("--wait=540" if a in ("--wait", "-w") and words[0] in ("review", "council") else
-                       "--wait=1800" if a in ("--wait", "-w") and words[0] == "eye" else _OPTIONAL[a][0])
+                       "--wait=1800" if a in ("--wait", "-w") and words[0] in ("eye", "image") else _OPTIONAL[a][0])
         else:
             out.append(a)
     return out

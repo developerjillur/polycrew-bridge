@@ -8,6 +8,8 @@ import json
 import os
 import select
 import subprocess
+import tempfile
+import shutil
 import time
 
 from .. import brand
@@ -15,6 +17,7 @@ from .. import core
 from .base import Adapter, ev
 
 SANDBOX = {"read": "read-only", "write": "workspace-write", "full": "danger-full-access"}
+PICTURES = (".png", ".jpg", ".jpeg", ".webp")
 
 
 LEAN = ["-c", "features.memories=false", "-c", "memories.generate_memories=false", "-c", "memories.use_memories=false",
@@ -188,7 +191,10 @@ class Codex(Adapter):
                                     f"with -i). It reads a video's frames as pictures: `{brand.COMMAND} eye FILE Q --by codex`",
                            "audio": "no through this CLI. The same model hears audio through an "
                                     f"API gateway: `{brand.COMMAND} eye FILE Q --by codex` once `gateway.url` is set"},
-                "makes": {"image": "yes, with its built-in image tool when the feature is on: see features below"},
+                "makes": {"image": "yes, with its built-in image generation tool (OpenAI's image model; which one is not selectable "
+                                   "through this CLI) when the feature is on (see features below). Give the run write access and "
+                                   "--expect NAME.png: the picture is saved in Codex's own folder, and the bridge brings it into the "
+                                   f"run's folder (`{brand.COMMAND} image` does all of it)"},
                 "sessions": "resume by thread id", "access": {"read": "sandbox read-only", "write": "sandbox workspace-write (no network)",
                                                               "full": "danger-full-access"},
                 "effort": list(self.efforts), "images": True, "schema": True, "add_dirs": True,
@@ -289,6 +295,55 @@ class Codex(Adapter):
     @staticmethod
     def _last_message(run_dir, attempt):
         return run_dir / ("last-message-%d.md" % attempt if attempt and attempt > 1 else "last-message.md")
+
+    def collect(self, run, session, started):
+        """Codex's image tool saves a picture in `$CODEX_HOME/generated_images/<thread id>/` (the folder may be a link to
+        another disk), outside the run's folder. Each file the run expects (`--expect NAME.png`) that is still missing is
+        filled with the newest pictures of that thread made after the run began, oldest first, never over an existing file."""
+        if run.get("access") == "read" or not session:
+            return []
+        base = self.cfg.get("generated_dir") or os.path.join(os.environ.get("CODEX_HOME") or "~/.codex", "generated_images")
+        src = os.path.realpath(os.path.join(os.path.expanduser(str(base)), os.path.basename(str(session))))
+        want = []
+        for dest in run.get("expect") or []:
+            if dest == os.path.basename(dest) and not dest.startswith(".") and os.path.splitext(dest)[1].lower() in PICTURES \
+                    and dest not in want and not os.path.lexists(os.path.join(run["cwd"], dest)):
+                want.append(dest)
+        if not want:
+            return []
+        try:
+            names = os.listdir(src)
+        except OSError:
+            return []
+        pics = []
+        for name in names:
+            p = os.path.join(src, name)
+            try:
+                if os.path.splitext(name)[1].lower() not in PICTURES or os.path.islink(p) or not os.path.isfile(p) \
+                        or os.path.getmtime(p) < started - 2:
+                    continue
+                pics.append((os.path.getmtime(p), name))
+            except OSError:
+                continue
+        pics.sort()
+        got = []
+        for dest, (_t, name) in zip(want, pics[-len(want):]):
+            p = os.path.join(src, name)
+            same = {".jpg": ".jpeg"}
+            ext_a, ext_b = os.path.splitext(dest)[1].lower(), os.path.splitext(name)[1].lower()
+            if same.get(ext_a, ext_a) != same.get(ext_b, ext_b):
+                continue                                           # a PNG is never given a .jpg name: the check then says what is missing
+            target = os.path.join(run["cwd"], dest)
+            with tempfile.NamedTemporaryFile(dir=run["cwd"], prefix=".picture-") as tmp:   # a whole file or none, and no replacement
+                with open(p, "rb") as picture:
+                    shutil.copyfileobj(picture, tmp)
+                tmp.flush()
+                try:
+                    os.link(tmp.name, target)
+                except FileExistsError:
+                    continue
+            got.append(dest)
+        return got
 
     def finish(self, st, code, run_dir):
         try:

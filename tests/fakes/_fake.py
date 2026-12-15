@@ -93,6 +93,70 @@ def opt(argv, name, default=None):
     return default
 
 
+def png_bytes(w, h, seed):
+    """A valid PNG of random noise, large enough to pass a size floor (about 3 bytes a pixel: noise does not compress)."""
+    import random
+    import struct
+    import zlib
+    rnd = random.Random(seed)
+    rows = b"".join(b"\x00" + bytes(rnd.getrandbits(8) for _ in range(w * 3)) for _ in range(h))
+
+    def chunk(kind, data):
+        body = kind + data
+        return struct.pack(">I", len(data)) + body + struct.pack(">I", zlib.crc32(body) & 0xffffffff)
+    return (b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", w, h, 8, 2, 0, 0, 0))
+            + chunk(b"IDAT", zlib.compress(rows, 1)) + chunk(b"IEND", b""))
+
+
+def jpeg_bytes(w, h, seed):
+    """A JPEG with a valid header (SOI, APP0, a comment of random bytes, SOF0 with the size, EOI): the bridge reads sizes
+    from headers, so no encoder is needed."""
+    import random
+    import struct
+    rnd = random.Random(seed)
+    pad = bytes(rnd.getrandbits(8) for _ in range(12000))
+    return (b"\xff\xd8" + b"\xff\xe0" + struct.pack(">H", 16) + b"JFIF\x00\x01\x01\x00\x00\x01\x00\x01\x00\x00"
+            + b"\xff\xfe" + struct.pack(">H", len(pad) + 2) + pad
+            + b"\xff\xc0" + struct.pack(">HBHHB", 11, 8, h, w, 1) + b"\x01\x11\x00" + b"\xff\xd9")
+
+
+def picture_size():
+    w, _, h = (os.environ.get("FAKE_IMAGE_SIZE") or "96x120").partition("x")
+    return int(w), int(h)
+
+
+def make_codex_picture(argv, prompt, thread):
+    """What Codex's image tool does on a task that asks for a picture (see the top of this file)."""
+    import re
+    import zlib
+    if not os.environ.get("FAKE_IMAGE") or flag(argv, "-s") == "read-only" or "$imagegen" not in prompt or "image to judge" in prompt:
+        return
+    w, h = picture_size()
+    data = png_bytes(w, h, zlib.crc32((prompt + thread).encode("utf-8")))
+    home = os.environ.get("CODEX_HOME") or os.path.join(os.path.expanduser("~"), ".codex")
+    folder = os.path.join(home, "generated_images", thread)
+    os.makedirs(folder, exist_ok=True)
+    with open(os.path.join(folder, "ig_%d.png" % int(time.time() * 1000)), "wb") as f:
+        f.write(data)
+    m = re.search(r"Save the finished picture as (\S+?)(?:[ .,]|$)", prompt)
+    if os.environ.get("FAKE_IMAGE_COPY") == "1" and m:
+        with open(m.group(1), "wb") as f:
+            f.write(data)
+
+
+def make_agy_picture(prompt, conv):
+    import re
+    import zlib
+    m = re.search(r"image name ([\w-]+)", prompt)
+    if not os.environ.get("FAKE_IMAGE") or not os.environ.get("FAKE_BRAIN") or not m:
+        return
+    w, h = picture_size()
+    folder = os.path.join(os.environ["FAKE_BRAIN"], conv)
+    os.makedirs(folder, exist_ok=True)
+    with open(os.path.join(folder, "%s_%d.jpg" % (m.group(1), 1796918124081 + zlib.crc32(prompt.encode("utf-8")) % 1000)), "wb") as f:
+        f.write(jpeg_bytes(w, h, zlib.crc32(prompt.encode("utf-8"))))
+
+
 def codex(argv):
     if argv[:1] == ["--version"]:
         return out("codex-cli 9.9.9") or 0
@@ -175,6 +239,7 @@ def codex(argv):
             out({"type": "turn.completed", "usage": {"input_tokens": 900, "cached_input_tokens": 0, "output_tokens": 0}})
             return 0
         nap(mode)
+        make_codex_picture(argv, prompt, thread)
         if os.environ.get("FAKE_CALLBACK"):                       # the agent's shell calls the bridge, claiming to be the lead
             import subprocess
             env = dict(os.environ, POLYCREW_DEPTH="0")
@@ -296,6 +361,7 @@ def agy(argv):
                                                "denied_actions": [{"action": "read_file", "display_name": "ReadFile"}],
                                                "usage": {"input_tokens": 100, "output_tokens": 5}}})
             return 0
+        make_agy_picture(prompt, conv)
         answer = "%secho: %s" % ("continued %s. " % conv if "--conversation" in argv else "", " ".join(prompt.split())[:120])
         answer = said("AGY") or answer                                  # a test's own answer for this stand-in
         out({"event": "step_update", "step_update": {"conversation_id": conv, "step_index": 3, "state": "ACTIVE", "step_type": "agent_response",

@@ -9,7 +9,7 @@ import subprocess
 import sys
 import threading
 
-from . import brand, book, core, council, eye, frames, notes, registry, review, router, runs, view
+from . import brand, book, core, council, eye, frames, image, notes, registry, review, router, runs, view
 
 PROTOCOLS = ("2025-06-18", "2025-03-26", "2024-11-05")
 MAX_WAIT = 600
@@ -98,6 +98,29 @@ TOOLS = [
          "pad": {"type": "number"}, "step": {"type": "number", "description": "One frame every this many seconds instead of every frame."},
          "tile": {"type": "integer", "enum": [1, 4, 9], "description": "Frames on one picture: 9 to find frames, 1 to read what is in them."},
          "model": {"type": "string"}, "wait_s": {"type": "integer", "description": "How long this call waits (default 540, at most 600)."}}}},
+    {"name": "bridge_image",
+     "description": "Make or edit a picture with the image tool of Codex or Antigravity (Google's image model) when this host cannot draw. "
+                    "action generate (brief) or edit (file and change, one change only). The tool builds the prompt from your brief plus "
+                    "the pack's craft rules, refuses a brief that names a real person, starts a write run on the chosen CLI, brings the "
+                    "picture into the job folder, verifies it by code (header, size, dimensions, sha256), writes NAME.meta.json beside it "
+                    "and, where the judge is on (edit, n above 1, final, or judge true), has a model of another family judge it against "
+                    "the brief with one retry on a FAIL. Where no other family is ready the result says needs_host_look: open the picture "
+                    "and judge it yourself with the checklist it names. Words in a picture are better typeset with bridge_design. A call "
+                    "that returns while the CLI still works is continued with action resume and the job folder; dry_run true prints the "
+                    "prompt and the plan and starts nothing.",
+     "inputSchema": {"type": "object", "properties": {
+         "action": {"type": "string", "enum": ["generate", "edit", "resume"], "description": "Default generate."},
+         "brief": {"type": "string", "description": "generate: what the picture shows, as a camera would record it."},
+         "file": {"type": "string", "description": "edit: absolute path of the picture to edit."},
+         "change": {"type": "string", "description": "edit: the one change to make."},
+         "job": {"type": "string", "description": "resume: the job folder."},
+         "by": {"type": "string", "enum": ["auto", "codex", "agy"], "description": "The CLI whose image tool draws (default auto)."},
+         "n": {"type": "integer", "minimum": 1, "maximum": 4, "description": "Takes of a generate (default 1)."},
+         "out": {"type": "string", "description": "The job folder (default ./polycrew-images/<time>-<name>/ under the working folder)."},
+         "aspect": {"type": "string", "description": "W:H, for example 4:5 or 16:9."},
+         "refs": {"type": "array", "items": {"type": "string"}, "description": "Reference pictures, up to 4 (PATH or PATH=ROLE)."},
+         "final": {"type": "boolean"}, "judge": {"type": "boolean", "description": "Default: off for one draft, on for edit, n above 1 and final."},
+         "dry_run": {"type": "boolean"}, "wait_s": {"type": "integer", "description": "How long this call waits (default 540, at most 600)."}}}},
     {"name": "bridge_list",
      "description": "Recent bridge sessions and runs. running_only=true: only the agents that are waiting or working right now, "
                     "with how long and what each is doing.",
@@ -363,6 +386,24 @@ def _call(name, a, progress, cancelled):
             else:
                 texts.append(eye.text_of(it))
         return ("\n\n" + "-" * 78 + "\n\n").join(texts), bad
+    if name == "bridge_image":
+        action = a.get("action") or "generate"
+        wait_s = min(MAX_WAIT, max(0, int(a.get("wait_s") if a.get("wait_s") is not None else 540)))
+        if action == "resume":
+            job = image.wait(a.get("job") or "", wait_s=wait_s, stop=cancelled.is_set, on_tick=None)
+        else:
+            kw = dict(by=a.get("by") or "auto", out=a.get("out"), aspect=a.get("aspect"), refs=a.get("refs"), final=bool(a.get("final")),
+                      judge=a.get("judge"), mode=action)
+            if action == "edit":
+                kw.update(edit_file=a.get("file"), change=a.get("change"))
+            else:
+                kw["n"] = a.get("n") or 1
+            if a.get("dry_run"):
+                d = image.dry_run(a.get("brief"), **kw)
+                return image.dry_text(d), False
+            job = image.start(a.get("brief"), **kw)
+            job = image.wait(job["dir"], wait_s=wait_s, stop=cancelled.is_set)
+        return image.job_text(job), image.exit_code(job) == 1
     if name == "bridge_grade":
         rows = book.grade_any(a.get("run") or "", a.get("grade"), a.get("note"), a.get("kind"))
         return "\n".join("graded %s: %d of 5 (%s%s, %s task)" % (got["run"], got["grade"], got["target"], " " + got["model"] if got.get("model") else "",
