@@ -438,6 +438,8 @@ class TestInstallScript(ConnectCase):
         self.calls_file = self.tmp / "calls"
         self.env.update({"POLYCREW_SOURCE": str(self.tmp / "source"), "POLYCREW_PYTHON": sys.executable,
                          "PATH": "%s:/usr/bin:/bin" % self.bin})
+        for k in ("PIPX_BIN_DIR", "PIPX_HOME"):                 # set on CI images: the stand-in pipx writes under the scratch HOME
+            self.env.pop(k, None)
         self.pipx = self.bin / "pipx"
         self._script(self.pipx, self._pipx_body())
 
