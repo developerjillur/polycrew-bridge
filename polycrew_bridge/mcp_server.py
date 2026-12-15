@@ -9,7 +9,7 @@ import subprocess
 import sys
 import threading
 
-from . import brand, book, core, council, eye, frames, image, notes, registry, review, router, runs, view
+from . import brand, book, core, council, eye, frames, image, notes, registry, review, router, runs, truth, view
 
 PROTOCOLS = ("2025-06-18", "2025-03-26", "2024-11-05")
 MAX_WAIT = 600
@@ -121,6 +121,18 @@ TOOLS = [
          "refs": {"type": "array", "items": {"type": "string"}, "description": "Reference pictures, up to 4 (PATH or PATH=ROLE)."},
          "final": {"type": "boolean"}, "judge": {"type": "boolean", "description": "Default: off for one draft, on for edit, n above 1 and final."},
          "dry_run": {"type": "boolean"}, "wait_s": {"type": "integer", "description": "How long this call waits (default 540, at most 600)."}}}},
+    {"name": "bridge_check",
+     "description": "Check your own report or answer before you say done: it flags claims with no evidence beside them (tests pass, all "
+                    "green, done, fixed, pushed, committed, released), paths that do not exist under root, file:line references beyond "
+                    "the file, versions, percentages and counts a cited file does not hold, quoted lines a cited file does not hold, "
+                    "certainty words and unnamed authorities, and placeholders. Each finding has its line, its kind and a suggested "
+                    "wording. Give the text, or a file; kind delivery also requires the closing Status, Evidence, Not verified, Next "
+                    "lines. Matching is by place, not meaning, and English only: a clean result is not proof.",
+     "inputSchema": {"type": "object", "properties": {
+         "text": {"type": "string", "description": "The report or answer to check."},
+         "file": {"type": "string", "description": "Absolute path of a file to check instead of text."},
+         "root": {"type": "string", "description": "Absolute path of the folder relative paths are read from (default: the server's working folder)."},
+         "kind": {"type": "string", "enum": ["answer", "report", "delivery"]}}}},
     {"name": "bridge_list",
      "description": "Recent bridge sessions and runs. running_only=true: only the agents that are waiting or working right now, "
                     "with how long and what each is doing.",
@@ -404,6 +416,20 @@ def _call(name, a, progress, cancelled):
             job = image.start(a.get("brief"), **kw)
             job = image.wait(job["dir"], wait_s=wait_s, stop=cancelled.is_set)
         return image.job_text(job), image.exit_code(job) == 1
+    if name == "bridge_check":
+        text, label = a.get("text"), "the text"
+        if a.get("file"):
+            try:
+                with open(os.path.expanduser(a["file"]), encoding="utf-8", errors="replace") as f:
+                    text, label = f.read(), os.path.basename(a["file"])
+            except OSError as e:
+                raise core.BridgeError("cannot read %s: %s" % (a["file"], e.strerror or e), code=2, kind="usage")
+        if not isinstance(text, str) or not text.strip():
+            raise core.BridgeError("give the text to check (text) or a file", code=2, kind="usage")
+        root = os.path.expanduser(a.get("root") or os.getcwd())
+        if not os.path.isdir(root):
+            raise core.BridgeError("root %s is not a folder" % root, code=2, kind="usage")
+        return truth.text_of(truth.check(text, root=root, kind=a.get("kind") or "answer"), label), False
     if name == "bridge_grade":
         rows = book.grade_any(a.get("run") or "", a.get("grade"), a.get("note"), a.get("kind"))
         return "\n".join("graded %s: %d of 5 (%s%s, %s task)" % (got["run"], got["grade"], got["target"], " " + got["model"] if got.get("model") else "",

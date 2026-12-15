@@ -9,7 +9,7 @@ import signal
 import subprocess
 import sys
 
-from . import brand, adapters, bench, book, core, council, eye, hosts, image, know, notes, registry, review, router, runs, view
+from . import brand, adapters, bench, book, core, council, eye, hosts, image, know, notes, registry, review, router, runs, truth, view
 
 
 def _out(args, data, text):
@@ -823,6 +823,24 @@ def cmd_image(args):
     return image.exit_code(job)
 
 
+def cmd_check(args):
+    name = args.file
+    if args.file == "-":
+        text, name = sys.stdin.read(), "stdin"
+    else:
+        try:
+            with open(os.path.expanduser(args.file), encoding="utf-8", errors="replace") as f:
+                text = f.read()
+        except OSError as e:
+            raise core.BridgeError("cannot read %s: %s" % (args.file, e.strerror or e), code=2, kind="usage")
+    root = args.root or os.getcwd()
+    if not os.path.isdir(os.path.expanduser(root)):
+        raise core.BridgeError("--root %s is not a folder" % root, code=2, kind="usage")
+    res = truth.check(text, root=os.path.expanduser(root), kind=args.kind)
+    _out(args, res, truth.text_of(res, name))
+    return 0 if res["ok"] else 1
+
+
 def frames_ok(meta, text):
     from . import frames
     return frames.coverage(meta, text)[0]
@@ -1318,6 +1336,16 @@ def parser():
     q.add_argument("--full", action="store_true", help="the whole file, not only its Core rules")
     q.set_defaults(fn=cmd_image)
     p.set_defaults(fn=lambda a: (p.print_help(), 2)[1])
+
+    p = sp.add_parser("check", help="read a report or an answer and flag claims with no evidence beside them (tests pass, done, pushed, "
+                                    "paths, numbers and quotes of cited files); exit 0 clean, 1 with findings",
+                      epilog=f"{brand.COMMAND} check REPORT.md --root . | cat answer.txt | {brand.COMMAND} check - --json | {brand.COMMAND} check REPORT.md --kind delivery")
+    p.add_argument("file", help="the text to read, or - for standard input")
+    p.add_argument("--root", metavar="DIR", help="the folder relative paths are read from (default: the current folder)")
+    p.add_argument("--kind", choices=("answer", "report", "delivery"), default="answer",
+                   help="delivery also requires the closing block (Status, Evidence, Not verified, Next)")
+    p.add_argument("--json", action="store_true")
+    p.set_defaults(fn=cmd_check)
 
     p = sp.add_parser("ps", help="the agents that are waiting or working right now")
     p.add_argument("--json", action="store_true")
