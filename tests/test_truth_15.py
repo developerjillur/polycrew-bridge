@@ -77,6 +77,14 @@ class TestNumbersAndQuotes(TruthCase):
         self.assertEqual(self.kinds("`report.txt` says 31 tests ran."), [])
         self.assertEqual(self.kinds("`report.txt` says 33 tests ran."), ["number"])
 
+    def test_a_file_named_in_another_sentence_is_not_the_source_of_a_figure(self):
+        text = "I ran `python3 -m unittest`: Ran 33 tests, OK, after the last change. The notes are in `report.txt`."
+        self.assertEqual(self.kinds(text), [])                                                   # the notes are not where the 33 came from
+        self.assertEqual(self.kinds("Coverage is 91%. See `report.txt`."), ["number"])          # a sentence that begins with "See" is the source
+        self.assertEqual(self.kinds("Coverage is 87%. See `report.txt`."), [])
+        self.assertEqual(self.kinds("- Coverage is 91%\n  - source: `report.txt`\n"), ["number"])  # a sub-bullet names it
+        self.assertEqual(self.kinds("- Coverage is 87%\n  - source: `report.txt`\n"), [])
+
     def test_a_number_with_no_cited_file_is_not_checked(self):
         self.assertEqual(self.kinds("Coverage is 91% and the version is 9.9.9."), [])
 

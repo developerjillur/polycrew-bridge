@@ -58,6 +58,7 @@ NEGATION = re.compile(r"(?i)\b(?:not|n't|never|without|cannot|unable|nothing|nob
 HEDGE = re.compile(r"(?i)\b(?:maybe|perhaps|probably|possibly|might|may|could|likely|i think|i believe|seems?|appears?|apparently|"
                    r"presumably|unverified|from memory|in theory|roughly|about to)\b")
 CHECKBOX = re.compile(r"^\s*\[[ xX]\]\s")
+SEE = re.compile(r"(?i)^\W*(?:see|source|sources|from|per|details|evidence)\b")
 EXAMPLE = re.compile(r"(?i)\b(?:e\.g\.|for example|such as|for instance|example)\b")
 
 TEST_RESULT = re.compile(r"(?i)(?:\b\d+\s+(?:tests?\s+)?(?:passed|passing|ok|successful)\b|\bRan\s+\d+\s+tests?\b|\bexit(?:\s+code|ed with)?\s*[:=]?\s*0\b|"
@@ -150,7 +151,7 @@ def _strip(text):
 
 
 def _hosts(block):
-    """[(rows owned, region text)]: the lines whose sentences are read as claims, and the text that counts as beside them."""
+    """[(rows owned, region text, is a bullet)]: the lines whose sentences are read as claims, and the text that counts as beside them."""
     rows = block.rows
     whole = block.text()
     hosts = []
@@ -166,7 +167,7 @@ def _hosts(block):
             while j < len(rows) and rows[j][2] == "text":
                 own.append(rows[j])
                 j += 1
-            hosts.append((own, whole))
+            hosts.append((own, whole, False))
             i = j
             continue
         m = BULLET.match(raw)
@@ -185,7 +186,7 @@ def _hosts(block):
             if r[2] in ("text", "quote", "heading") and len(r[1]) - len(r[1].lstrip()) <= indent and not r[1].startswith(" "):
                 break
             end += 1
-        hosts.append((own, "\n".join(x[1] for x in rows[i:end])))
+        hosts.append((own, "\n".join(x[1] for x in rows[i:end]), True))
         i = j
     return hosts
 
@@ -298,20 +299,24 @@ def check(text, root=None, kind="answer"):
 
     blocks = _blocks(lines)
     for bi, block in enumerate(blocks):
-        for rows, region in _hosts(block):
+        for rows, region, bullet in _hosts(block):
             clean = [r for r in rows if r[2] != "fence"]
             body = " ".join(re.sub(r"^\s*(?:[-*+]|\d+[.)])\s+", "", r[1]).strip() for r in clean)
             if not body:
                 continue
-            cited = _cited_files(region, root)
-            for sent in _sentences(body):
+            cited = _cited_files(region, root) if bullet else []          # a bullet's sub-bullets may name the file its figure comes from
+            sents = _sentences(body)
+            for k, sent in enumerate(sents):
                 line = clean[0][0]
                 for r in clean:                                      # the line the sentence starts on
                     if sent.strip()[:30] in re.sub(r"^\s*(?:[-*+]|\d+[.)])\s+", "", r[1]):
                         line = r[0]
                         break
                 _paths(sent, line, root, add)
-                _numbers_and_quotes(sent, _cited_files(sent, root) or cited, line, root, add)
+                own = _cited_files(sent, root)
+                if not own and k + 1 < len(sents) and SEE.match(sents[k + 1]):    # "Coverage is 87%. See `report.txt`."
+                    own = _cited_files(sents[k + 1], root)
+                _numbers_and_quotes(sent, own or cited, line, root, add)
                 _claims(sent, region, line, add)
                 m = PLACEHOLDER.search(CODE_SPAN.sub(" ", sent))
                 if m and not EXAMPLE.search(sent):

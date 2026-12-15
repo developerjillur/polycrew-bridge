@@ -100,6 +100,23 @@ These hold for every job, without being asked again:
   (duration checked, sound re-encoded, made once with ffmpeg; the run says so); any other file over the limit is refused before the
   run starts. A link to a video is only text to it: download the file and attach it.
 
+## Pictures, designs and checks (use them without being asked)
+
+- **A picture is needed and this host cannot draw one:** `{cmd} image generate "BRIEF" --aspect 4:5` makes it with the
+  image tool of Codex or Antigravity (Google's image model), checks the file (real header, size, dimensions, hash), writes
+  `NAME.meta.json` beside it and, for an edit, for more than one take or with `--final`, has a model of another family judge it
+  against the brief, with one retry on a fail. `{cmd} image edit FILE "CHANGE"` changes one thing. Write the brief as a camera
+  would record the scene (`{cmd} image knowledge image-craft` prints the craft rules that go into the prompt). A brief that
+  names a real person is refused. Where no other family is ready the result says `needs_host_look`: open the picture and
+  judge it yourself against the checklist it names. `--dry-run` prints the prompt and starts nothing.
+- **A logo, a banner, a card, or any picture that carries words:** `{cmd} design`. Words are typeset from real fonts by
+  `design`, never drawn by the image model. Make a text-free plate with `image generate` if the layout needs a picture, then
+  `{cmd} design new --preset og-image`, edit the spec, `{cmd} design lint SPEC` (contrast on the pixels behind the text, safe zone,
+  overflow, small text), `{cmd} design render SPEC`. It needs the studio extra: `pip install "{package}[studio]"`.
+- **Before you say a task is done:** write the report with the evidence beside each claim, then run `{cmd} check REPORT.md`
+  (or pipe the text to `{cmd} check -`; `--kind delivery` also asks for Status, Evidence, Not verified and Next). Fix what it
+  finds. It matches a claim to its evidence by place and not by meaning, so a clean result is not proof.
+
 ## Fast path
 
 1. **Read the state first**: `{cmd} status` (cached, instant) or `{cmd} status --refresh` (reads every CLI, about 10 s).
@@ -356,7 +373,7 @@ The Claude CLI target follows the user's own Claude Code permission rules.
 - The relay agents (`{plugin}:codex`, `{plugin}:antigravity`, `{plugin}:claude-cli`)
   do the same through the Agent tool; the MCP tools (`bridge_status`, `bridge_run`, `bridge_send`,
   `bridge_wait`, `bridge_result`, `bridge_list`, `bridge_cancel`, `bridge_show`, `bridge_steer`, `bridge_resume`,
-  `bridge_memory`, `bridge_agents`) do it without a shell.
+  `bridge_memory`, `bridge_agents`, and `bridge_image`, `bridge_design` and `bridge_check`) do it without a shell.
 
 ## Commands
 
@@ -376,6 +393,9 @@ The Claude CLI target follows the user's own Claude Code permission rules.
 | `{cmd} pick [--kind K] [--needs ...] [--not-family F] [--want N]` | who should get a task now, with the numbers behind it |
 | `{cmd} stats [--by model\\|kind\\|kind-model] [--kind K] [--bench]` / `{cmd} profile RUN` | the book's tables / where a run's time went |
 | `{cmd} eye FILE "QUESTION" [--by agy\\|codex] [--range FROM-TO \\| --at T] [--step S] [--tile 1\\|4\\|9] --wait` | a video or an audio file watched or heard; frame by frame where every frame counts |
+| `{cmd} image generate "BRIEF" [--by codex\\|agy] [--n N] [--aspect W:H] [--ref FILE] [--final] [--judge\\|--no-judge] [--dry-run]` / `{cmd} image edit FILE "CHANGE"` | a picture made by Codex's or Antigravity's image tool, verified by code, with `meta.json`, judged by another family where asked |
+| `{cmd} design new --preset ID` / `lint SPEC` / `render SPEC [--preset ID]` / `presets` / `fonts list\\|fetch` | logos, banners and cards as layers, typeset and rendered with Pillow (studio extra) |
+| `{cmd} check FILE\\|- [--root DIR] [--kind delivery] [--json]` | a report or an answer read for claims with no evidence beside them, paths that do not exist, numbers and quotes a cited file does not hold |
 | `{cmd} grade RUN\\|REVIEW 1-5 ["why"] [--kind K]` | your mark for an answer you checked: the picker counts it |
 | `{cmd} review [FILES] [--diff REF] [--from RUN] [--panel N] [--wait S]` | a review by other model families, findings merged |
 | `{cmd} bench [--plan] [--task T] [--who SPEC] [--wait S]` | small checkable tasks across the models, into the book |
@@ -449,7 +469,7 @@ def build(out, launcher=None, with_mcp=True, with_hook=True):
                brand.NAME, desc, brand.COMMAND, launcher, brand.SKILL))
     _write(plug / "skills" / brand.SKILL / "SKILL.md", SKILL_MD.format(
         launcher=launcher, plugin=PLUGIN, home=core.short(core.home()), cmd=brand.COMMAND, name=brand.NAME, skill=brand.SKILL,
-        import_name=brand.IMPORT))
+        import_name=brand.IMPORT, package=brand.PACKAGE))
     if with_hook:
         q = shlex.quote(launcher)                                 # the path may hold spaces, quotes or a dollar sign
         cmd = "[ ! -x %s ] || %s hook session-start" % (q, q)     # a missing launcher must never fail a session's start

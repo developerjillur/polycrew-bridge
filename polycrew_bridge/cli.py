@@ -968,6 +968,24 @@ def cmd_prune(args):
 
 
 # ------------------------------------------------------------------------------------------------------- upkeep
+def _studio_line(v):
+    """The optional image, design and check features: Pillow, and which CLIs can make a picture now."""
+    pil = design.pillow_status()
+    if pil["present"]:
+        left = "Pillow %s (webp %s, raqm %s)" % (pil["version"], "yes" if pil["webp"] else "no", "yes" if pil["raqm"] else "no: Bengali, Arabic and other joined scripts are refused")
+    else:
+        left = "Pillow not installed (only `design lint`, `design render` and `design fonts fetch` need it): %s" % design.INSTALL
+    makers = []
+    for n in ("codex", "agy"):
+        e = v["targets"].get(n) or {}
+        if not e.get("ready"):
+            continue
+        feat = ((e.get("models") or {}).get("features") or {}).get("image_generation")
+        makers.append(n if feat is None or feat.get("on") else "%s (its image_generation feature is off)" % n)
+    right = "image tools ready: %s" % (", ".join(makers) if makers else "none (`%s image` needs codex or agy ready)" % brand.COMMAND)
+    return "%s; %s; `%s check` needs nothing" % (left, right, brand.COMMAND)
+
+
 def cmd_doctor(args):
     rows, bad = [], 0
     rows.append(("python", "%d.%d.%d" % sys.version_info[:3], sys.version_info >= (3, 9)))
@@ -987,6 +1005,7 @@ def cmd_doctor(args):
     rows.append((f"{brand.COMMAND} on PATH", core.short(launcher) if launcher else "not linked yet: run setup.sh", bool(launcher)))
     ready = [n for n, e in v["targets"].items() if e.get("ready")]
     rows.append(("ready targets", ", ".join(ready) or "none: get and sign in to at least one of the CLIs above", bool(ready)))
+    rows.append(("studio", _studio_line(v), True))                  # optional: never a failure
     made = core.home() / "claude-plugin" / brand.PLUGIN / ".claude-plugin" / "plugin.json"
     try:
         have = json.loads(made.read_text(encoding="utf-8")).get("version")

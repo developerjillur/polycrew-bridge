@@ -611,7 +611,7 @@ def compose(spec, target, base_dir, check=True, faces=None):
     W, H = target["width"], target["height"]
     bw, _bh = base_size(spec)
     scale = W / float(bw)
-    pid = target["id"] if target.get("preset") else None
+    pid = target["id"]                                                   # a layer's overrides are keyed by the export's preset id or name
     palette = spec.get("palette") or {}
     faces = faces if faces is not None else catalog(base_dir)
     findings, texts, drawn = [], {}, []

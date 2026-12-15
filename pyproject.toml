@@ -28,6 +28,9 @@ classifiers = [
 ]
 dependencies = []
 
+[project.optional-dependencies]
+studio = ["Pillow>=9"]
+
 [project.urls]
 Homepage = "https://github.com/developerjillur/polycrew-bridge"
 Repository = "https://github.com/developerjillur/polycrew-bridge"
@@ -39,6 +42,9 @@ polycrew = "polycrew_bridge.cli:main"
 
 [tool.setuptools]
 packages = ["polycrew_bridge", "polycrew_bridge.adapters"]
+
+[tool.setuptools.package-data]
+polycrew_bridge = ["knowledge/*.md", "knowledge/*.json"]
 
 [tool.setuptools.dynamic]
 version = {attr = "polycrew_bridge.core.VERSION"}

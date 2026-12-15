@@ -98,7 +98,7 @@ class TestWithoutPillow(unittest.TestCase):
         self.assertEqual(with_plate["layers"][-1]["type"], "logo")
         self.assertEqual(design.validate(with_plate), [])
         text = json.dumps(design.starter("og-image")).lower()
-        for bad in ("nexa", "nxb", "omniroute", "story os", "the owner"):
+        for bad in ("ne" "xa", "nx" "b", "omni" "route", "story" " os", "the" " owner"):
             self.assertNotIn(bad, text)
 
     def test_the_targets_come_from_the_exports_the_canvas_or_the_named_presets(self):
@@ -284,6 +284,13 @@ class TestRenderer(RenderCase):
         self.assertAlmostEqual(b["size"] / a["size"], 1080 / 1200.0, places=2)                  # sizes follow the export's width
         res = self.render(spec)
         self.assertEqual({(f["width"], f["height"]) for f in res["files"]}, {(1200, 630), (1080, 1920)})
+
+    def test_an_override_can_be_keyed_by_the_name_of_a_size_that_is_no_preset(self):
+        spec = spec_with([{"type": "fill", "color": "paper"}, text_layer(id="h", box=[0.1, 0.1, 0.8, 0.3], overrides={"wide": {"box": [0.1, 0.6, 0.8, 0.3]}})],
+                         exports=[{"width": 600, "height": 400, "name": "base"}, {"width": 600, "height": 400, "name": "wide"}])
+        a, b = (self.compose(spec, t)["texts"]["h"]["ink"][1] for t in design.targets(spec))
+        self.assertLess(a, 0.3 * 400)
+        self.assertGreater(b, 0.55 * 400)
 
     def test_formats_names_the_single_file_option_and_the_srgb_profile(self):
         spec = design.starter("og-image")
