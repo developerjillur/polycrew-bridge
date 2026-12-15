@@ -471,7 +471,7 @@ def build(out, launcher=None, with_mcp=True, with_hook=True):
         launcher=launcher, plugin=PLUGIN, home=core.short(core.home()), cmd=brand.COMMAND, name=brand.NAME, skill=brand.SKILL,
         import_name=brand.IMPORT, package=brand.PACKAGE))
     if with_hook:
-        q = shlex.quote(launcher)                                 # the path may hold spaces, quotes or a dollar sign
+        q = "'" + launcher.replace("'", "'\\''") + "'"            # always quoted: spaces, quotes or a dollar sign
         cmd = "[ ! -x %s ] || %s hook session-start" % (q, q)     # a missing launcher must never fail a session's start
         _write(plug / "hooks" / "hooks.json", json.dumps({"hooks": {"SessionStart": [{"hooks": [
             {"type": "command", "command": cmd, "timeout": 10}]}]}}, indent=2) + "\n")
