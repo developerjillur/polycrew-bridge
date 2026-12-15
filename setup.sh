@@ -1,7 +1,8 @@
 #!/bin/sh
 # PolyCrew Bridge setup, for a clone: one run puts `polycrew` on the PATH, reads every AI CLI on this machine into the
-# registry and installs the Claude Code plugin (relay agents, the skill, the status hook, the MCP server). Safe to run
-# again: it updates what is there. Nothing here needs sudo, a package install or a key.
+# registry and installs the Claude Code plugin (relay agents, the skill, the status hook, the MCP server) through
+# `polycrew connect claude`. Safe to run again: it updates what is there. Nothing here needs sudo, a package install or
+# a key. After a pipx or pip install, `polycrew setup` does the same and can connect Codex, Gemini CLI and Antigravity too.
 #
 #   ./setup.sh               install or update everything
 #   ./setup.sh --no-mcp      the plugin without its MCP server (agents, skill and hook only)
@@ -16,10 +17,7 @@ ROOT="$(cd "$(dirname "$0")" && pwd -P)"
 LAUNCHER="$ROOT/bin/polycrew"
 BIN_DIR="$HOME/.local/bin"
 LINK="$BIN_DIR/polycrew"
-MARKET="polycrew-local"
 PLUGIN_NAME="polycrew-bridge"
-PLUGIN="$PLUGIN_NAME@$MARKET"
-MCP_NAME="polycrew"
 WITH_CLAUDE=1; MCP_FLAG=""; HOOK_FLAG=""; MODE="install"; FULL=0
 
 for arg in "$@"; do
@@ -60,25 +58,6 @@ BRIDGE_HOME="${POLYCREW_HOME:-$HOME/.polycrew}"
 CLAUDE="$(command -v claude 2>/dev/null || true)"
 
 link_is_ours() { [ -L "$LINK" ] && [ "$(readlink "$LINK")" = "$LAUNCHER" ]; }
-plugin_installed() { [ -n "$CLAUDE" ] && "$CLAUDE" plugin list 2>/dev/null | grep -q "$PLUGIN"; }
-market_added() { [ -n "$CLAUDE" ] && "$CLAUDE" plugin marketplace list 2>/dev/null | grep -q "$MARKET"; }
-
-market_is_ours() {
-  "$PY" -I -B - "$BRIDGE_HOME/claude-plugin" "$LAUNCHER" "${CLAUDE_CONFIG_DIR:-$HOME/.claude}" "$MARKET" "$PLUGIN_NAME" "$MCP_NAME" <<'PYTHON'
-import json, sys
-from pathlib import Path
-root, cmd, config = map(Path, sys.argv[1:4])
-market, plugin, server = sys.argv[4:7]
-try:
-    source = json.loads((config / 'plugins/known_marketplaces.json').read_bytes())[market]['source']
-    launch = json.loads((root / plugin / '.mcp.json').read_bytes())['mcpServers'][server]['command']
-    ok = (source['source'] == 'directory' and Path(source['path']).resolve() == root.resolve()
-          and Path(launch).resolve() == cmd.resolve() and (root / '.polycrew-generated').is_file())
-except (OSError, ValueError, TypeError, KeyError):
-    ok = False
-sys.exit(not ok)
-PYTHON
-}
 
 if [ "$MODE" = "check" ]; then
   step "PolyCrew Bridge check"
@@ -96,12 +75,8 @@ fi
 if [ "$MODE" = "uninstall" ]; then
   step "Removing PolyCrew Bridge"
   if ! link_is_ours; then say "This checkout does not own the launcher. Nothing removed."; exit 1; fi
-  if [ "$WITH_CLAUDE" = 1 ] && { plugin_installed || market_added; }; then
-    if ! market_is_ours; then
-      say "Cannot verify the marketplace and launcher. Nothing removed. Use --no-claude for the link only."; exit 1
-    fi
-    if plugin_installed; then "$CLAUDE" plugin uninstall "$PLUGIN"; fi
-    if market_added; then "$CLAUDE" plugin marketplace remove "$MARKET"; fi
+  if [ "$WITH_CLAUDE" = 1 ] && [ -n "$CLAUDE" ]; then
+    "$LAUNCHER" connect claude --remove || { say "Nothing removed. Use --no-claude for the link only."; exit 1; }
   fi
   if link_is_ours; then rm "$LINK"; say "removed the link $LINK"; fi
   say "kept: run records and config in $BRIDGE_HOME, and this folder"
@@ -131,17 +106,7 @@ if [ "$WITH_CLAUDE" = "1" ]; then
     say "the claude CLI is not on the PATH: skipped (get Claude Code with: npm install -g @anthropic-ai/claude-code, then run setup again)"
   else
     # shellcheck disable=SC2086
-    "$LAUNCHER" integrate --out "$BRIDGE_HOME/claude-plugin" $MCP_FLAG $HOOK_FLAG
-    if market_added; then
-      "$CLAUDE" plugin marketplace update "$MARKET"
-    else
-      "$CLAUDE" plugin marketplace add "$BRIDGE_HOME/claude-plugin"
-    fi
-    if plugin_installed; then
-      "$CLAUDE" plugin update "$PLUGIN" || { say "Plugin update failed. No uninstall attempted."; exit 1; }
-    else
-      "$CLAUDE" plugin install "$PLUGIN"
-    fi
+    "$LAUNCHER" connect claude $MCP_FLAG $HOOK_FLAG || { say "The Claude Code plugin was not installed. See the lines above."; exit 1; }
   fi
 else
   step "3/4 Claude Code plugin: skipped (--no-claude)"

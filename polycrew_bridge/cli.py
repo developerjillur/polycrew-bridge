@@ -986,11 +986,11 @@ def _studio_line(v):
     return "%s; %s; `%s check` needs nothing" % (left, right, brand.COMMAND)
 
 
-def cmd_doctor(args):
+def cmd_doctor(args, snapshot=None):
     rows, bad = [], 0
     rows.append(("python", "%d.%d.%d" % sys.version_info[:3], sys.version_info >= (3, 9)))
     rows.append(("bridge home", core.short(core.home()), os.access(str(core.home()), os.W_OK)))
-    v = registry.snapshot(refresh=True)
+    v = snapshot or registry.snapshot(refresh=True)
     for n, e in v["targets"].items():
         val = "%s (%s)" % (e.get("state"), (e.get("probe") or {}).get("path") or "no binary")
         if e.get("state") == "missing" and hosts.install_hint(n):
@@ -1002,7 +1002,7 @@ def cmd_doctor(args):
     rows.append(("ffmpeg", "found (%s)" % core.short(shutil.which("ffmpeg")) if have_ff
                  else "not found: only the media features need ffmpeg and ffprobe; %s" % hosts.FFMPEG, True))
     launcher = core.which([brand.COMMAND])
-    rows.append((f"{brand.COMMAND} on PATH", core.short(launcher) if launcher else "not linked yet: run setup.sh", bool(launcher)))
+    rows.append((f"{brand.COMMAND} on PATH", core.short(launcher) if launcher else f"not on the PATH yet: run `{brand.COMMAND} setup`", bool(launcher)))
     ready = [n for n, e in v["targets"].items() if e.get("ready")]
     rows.append(("ready targets", ", ".join(ready) or "none: get and sign in to at least one of the CLIs above", bool(ready)))
     rows.append(("studio", _studio_line(v), True))                  # optional: never a failure
@@ -1012,7 +1012,7 @@ def cmd_doctor(args):
     except (OSError, ValueError):
         have = None
     if have is None:
-        rows.append(("claude plugin", f"not installed from this bridge home: run setup.sh ({brand.COMMAND} itself works without it; Claude Code: {hosts.install_hint('claude')})", True))
+        rows.append(("claude plugin", f"not installed from this bridge home: run `{brand.COMMAND} connect claude` ({brand.COMMAND} itself works without it; Claude Code: {hosts.install_hint('claude')})", True))
     else:                                                          # a plugin older than the code tells Claude about commands that changed
         rows.append(("claude plugin", "made by %s%s" % (have, "" if have == core.VERSION else ", this code is %s: run setup.sh again" % core.VERSION),
                      have == core.VERSION))
@@ -1117,6 +1117,34 @@ def cmd_integrate(args):
     got = integrate.build(args.out, launcher=args.launcher, with_mcp=not args.no_mcp, with_hook=not args.no_hook)
     _out(args, got, "plugin written: %s\nmarketplace: %s" % (got["plugin"], got["marketplace"]))
     return 0
+
+
+def _no_agent(what):
+    if core.depth() > 0:
+        raise core.BridgeError(f"{what} changes the user's own CLIs and their settings: it does not run from an agent's shell or inside a bridge run",
+                               code=1, kind="refused")
+
+
+def cmd_setup(args):
+    from . import connect, guide
+    only = [connect.resolve_host(h) for h in args.hosts.split(",") if h.strip()] if args.hosts else None
+    if not args.dry_run:
+        _no_agent(f"`{brand.COMMAND} setup`")
+    return guide.run(only=only, yes=args.yes, dry=args.dry_run)
+
+
+def cmd_connect(args):
+    from . import connect
+    if not args.dry_run:
+        _no_agent(f"`{brand.COMMAND} connect`")
+    ctx = connect.Ctx(dry=args.dry_run)
+    names = list(connect.HOST_ORDER) if args.host == "all" else [connect.resolve_host(args.host)]
+    opts = {"no_mcp": args.no_mcp, "no_hook": args.no_hook}
+    with connect.no_trace(args.dry_run):
+        results = [connect.connect_host(name, ctx, remove=args.remove, opts=opts) for name in names]
+    ctx.say()
+    bad = [r for r in results if r["status"] == "failed" or (r["status"] == "missing" and args.host != "all")]
+    return 1 if bad else 0
 
 
 def cmd_version(args):
@@ -1627,6 +1655,21 @@ def parser():
     p.add_argument("--no-hook", action="store_true")
     p.add_argument("--json", action="store_true")
     p.set_defaults(fn=cmd_integrate)
+
+    p = sp.add_parser("setup", help="the guided first run: checks Python, finds the AI CLIs (with the install and sign-in line of each missing one), "
+                                    "puts the command on the PATH, reads the registry and connects the CLIs you choose")
+    p.add_argument("--yes", "-y", action="store_true", help="answer yes to every question (connect every CLI found)")
+    p.add_argument("--hosts", help="only these hosts, comma separated: claude, codex, gemini, antigravity")
+    p.add_argument("--dry-run", action="store_true", help="ask nothing and change nothing: print every file and command it would change")
+    p.set_defaults(fn=cmd_setup)
+
+    p = sp.add_parser("connect", help="let an AI CLI use the bridge: claude, codex, gemini, antigravity or all (--remove undoes it)")
+    p.add_argument("host", choices=("claude", "codex", "gemini", "antigravity", "agy", "all"))
+    p.add_argument("--dry-run", action="store_true", help="print every file and command, change nothing")
+    p.add_argument("--remove", action="store_true", help="undo exactly what connect added, and nothing else")
+    p.add_argument("--no-mcp", action="store_true", help="claude only: the plugin without its MCP server")
+    p.add_argument("--no-hook", action="store_true", help="claude only: the plugin without the session-start status lines")
+    p.set_defaults(fn=cmd_connect)
 
     p = sp.add_parser("version")
     p.add_argument("--json", action="store_true")

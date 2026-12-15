@@ -448,4 +448,10 @@ if __name__ == "__main__":
     if os.environ.get("FAKE_STARTS"):                              # every start of a stand-in, a status reading included
         with open(os.environ["FAKE_STARTS"], "a") as f:
             f.write(sys.argv[1] + "\n")
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import _hosts                                                   # the registration commands (`codex mcp`, `agy plugin` ...)
+    done = _hosts.handle(sys.argv[1], sys.argv[2:])
+    if done is not None:
+        log(sys.argv[1], sys.argv[2:])
+        sys.exit(done)
     sys.exit({"codex": codex, "agy": agy, "claude": claude, "gemini": gemini}[sys.argv[1]](sys.argv[2:]) or 0)
