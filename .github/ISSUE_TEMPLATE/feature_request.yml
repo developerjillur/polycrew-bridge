@@ -1,0 +1,22 @@
+name: Feature request
+description: An idea that would make polycrew more useful.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: The problem
+      description: What you are trying to do and what gets in the way today.
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: The idea
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options: [a new host or target CLI, review or council, eye (video and audio), image, design, check, MCP server, install and setup, other]

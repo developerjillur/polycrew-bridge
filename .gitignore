@@ -6,6 +6,8 @@
 !/README.md
 !/CHANGELOG.md
 !/SECURITY.md
+!/CONTRIBUTING.md
+!/CODE_OF_CONDUCT.md
 !/Makefile
 !/pyproject.toml
 !/setup.sh

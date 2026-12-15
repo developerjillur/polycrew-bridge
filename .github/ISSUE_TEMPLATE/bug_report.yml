@@ -1,0 +1,40 @@
+name: Bug report
+description: Something in polycrew does not work as the docs say.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: "Remove keys, tokens, account names and private paths from anything you paste."
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: The command you ran and what it did.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected
+    validations:
+      required: true
+  - type: textarea
+    id: doctor
+    attributes:
+      label: Output of `polycrew doctor`
+      render: text
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version (`polycrew --version`)
+    validations:
+      required: true
+  - type: dropdown
+    id: host
+    attributes:
+      label: Where you called it from
+      options: [Claude Code, Codex CLI, Antigravity, Gemini CLI, a shell or script, other]
+    validations:
+      required: true
