@@ -35,7 +35,7 @@ only when you mean to, and never in CI.
 
 ## Where help is most welcome
 
-- **Codex and Antigravity as hosts**: installers so those CLIs can call `polycrew` the way Claude Code does today.
+- **Gemini CLI and Antigravity as hosts**: `polycrew connect` registers the bridge in both; a proven model round trip from each, and fixes for what it turns up, are next.
 - **Linux**: a confined-check backend in place of macOS `sandbox-exec`, so the Linux CI job can run the whole suite.
 - **Windows**: not supported yet; a plan or a first port is welcome.
 - **New targets**: another AI coding CLI as an adapter in `polycrew_bridge/adapters/`.

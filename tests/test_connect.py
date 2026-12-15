@@ -97,7 +97,8 @@ class TestCodex(ConnectCase):
         skill = (self.user / ".codex" / "skills" / "polycrew" / "SKILL.md").read_text()
         self.assertTrue(skill.startswith("---\nname: polycrew\n"))
         self.assertIn("bridge_status", skill)
-        self.assertIn("experimental", out)
+        self.assertNotIn("experimental", out)                            # Codex is a tested host since the live round trip
+        self.assertIn("default_tools_approval_mode", out)                # how scripts get the tools without a prompt
         self.assertIn("tool_timeout_sec=3600", out)                       # the check through `codex mcp get`
         code, out, err = self.polycrew("connect", "codex", "--remove")
         self.assertEqual(code, 0, out + err)
@@ -364,7 +365,7 @@ class TestSetup(ConnectCase):
         for n in range(1, 8):
             self.assertIn("Step %d of 7" % n, out)
         for text in ("Python", "Claude Code", "Codex CLI", "Gemini CLI", "Antigravity CLI (agy)", "SIGNED OUT",
-                     "run `gemini` and pick a sign-in", "Connect polycrew to Codex CLI? (experimental) [Y/n]", "would run", "would edit",
+                     "run `gemini` and pick a sign-in", "Connect polycrew to Codex CLI? [Y/n]", "Connect polycrew to Gemini CLI? (experimental) [Y/n]", "would run", "would edit",
                      "would write", "Try this next", "polycrew status", "dry run"):
             self.assertIn(text, out)
         self.assertEqual(self.tree(), before)

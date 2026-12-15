@@ -27,11 +27,107 @@ more CLIs is where the bridge starts to help.
 
 ## 1. Install
 
-The package is not on PyPI yet. Install it from GitHub with pipx:
+One line installs the bridge with pipx and starts the guided setup:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/developerjillur/polycrew-bridge/main/install.sh | sh
+```
+
+By hand, the package is not on PyPI yet, so install it from GitHub with pipx and run the setup yourself:
 
 ```bash
 pipx install git+https://github.com/developerjillur/polycrew-bridge
+polycrew setup
 ```
+
+### What the guided setup does
+
+`polycrew setup` goes through seven numbered steps and asks before it connects each CLI. `--dry-run` shows every file and command first and changes nothing; `--yes` answers yes to all. This is a real dry run on a machine with all four CLIs signed in (paths shortened):
+
+```text
+PolyCrew Bridge setup (dry run: nothing is changed)
+  It checks Python, finds your AI CLIs, and lets them use the bridge. It never asks for or stores a key.
+
+Step 1 of 7: Python
+  ok   Python 3.9.6 at /usr/bin/python3
+
+Step 2 of 7: Finding the AI CLIs on this machine
+  ok   Claude Code            2.1.347 (Claude Code), sign-in not checked, ~/.local/bin/claude
+  ok   Codex CLI              codex-cli 0.177.3, signed in, ~/.local/bin/codex
+  ok   Gemini CLI             0.46.0, signed in, /opt/homebrew/bin/gemini
+  ok   Antigravity CLI (agy)  1.5.31, signed in, ~/.local/bin/agy
+
+Step 3 of 7: The polycrew command on your PATH
+  would link   ~/.local/bin/polycrew -> ~/polycrew-bridge/bin/polycrew
+  ok   ~/.local/bin is on your PATH
+
+Step 4 of 7: Reading every CLI into the registry
+  would run  polycrew status --refresh (versions, sign-in, models, limits of each CLI; writes only ~/.polycrew)
+
+Step 5 of 7: Which CLIs should use PolyCrew Bridge
+  Connect polycrew to Claude Code? [Y/n]  (dry run: not asked)
+  Connect polycrew to Codex CLI? [Y/n]  (dry run: not asked)
+  Connect polycrew to Gemini CLI? (experimental) [Y/n]  (dry run: not asked)
+  Connect polycrew to Antigravity CLI (agy)? (experimental) [Y/n]  (dry run: not asked)
+
+Step 6 of 7: Connecting
+
+Connecting Claude Code
+  would write ~/.polycrew/claude-plugin (marketplace polycrew-local, plugin polycrew-bridge: relay agents, the skill, a session-start status hook, the MCP server)
+  would run   claude plugin marketplace add ~/.polycrew/claude-plugin
+  would run   claude plugin install polycrew-bridge@polycrew-local
+  Start a new Claude Code chat to load the plugin.
+  dry run: nothing was changed
+
+Connecting Codex CLI
+  would copy  ~/.codex/config.toml to config.toml.polycrew-backup
+  would run   codex mcp add polycrew -- ~/polycrew-bridge/bin/polycrew mcp
+  would edit  ~/.codex/config.toml: [mcp_servers.polycrew] gets tool_timeout_sec 3600 (Codex's default of 60 s would cut a long wait), startup_timeout_sec 30, env_vars ["POLYCREW", "POLYCREW_DEPTH", "POLYCREW_HOME"] (every other line stays)
+  would write ~/.codex/skills/polycrew/SKILL.md (a skill that says when to use the tools)
+  dry run: nothing was changed
+
+Connecting Gemini CLI (experimental: not yet proven by a live model round trip)
+  would copy  ~/.gemini/settings.json to settings.json.polycrew-backup
+  would run   gemini mcp add --scope user --description 'PolyCrew Bridge' polycrew ~/polycrew-bridge/bin/polycrew mcp
+  would write ~/.gemini/skills/polycrew/SKILL.md (a skill that says when to use the tools)
+  Gemini CLI lists a server as Disabled in a folder it does not trust yet; trust the folder where you work and it connects.
+  dry run: nothing was changed
+
+Connecting Antigravity CLI (agy) (experimental: not yet proven by a live model round trip)
+  would write ~/.polycrew/agy-plugin/polycrew (plugin.json, skills/polycrew/SKILL.md, mcp_config.json)
+  would run   agy plugin validate ~/.polycrew/agy-plugin/polycrew (read-only; the install only follows when it passes)
+  would run   agy plugin install ~/.polycrew/agy-plugin/polycrew
+  Antigravity loads a plugin's MCP server only while you are signed in: agy login
+  dry run: nothing was changed
+
+Step 7 of 7: Check, and what to try next
+  would run  polycrew doctor (the short table of what is ready)
+
++------------------------------------------------------------------------------------+
+| Try this next  (what would be connected)                                           |
+|                                                                                    |
+| In a terminal:  polycrew status                                                    |
+| In Claude Code, open a new chat and ask:                                           |
+|     "how much limit is left on each of my AI CLIs?"                                |
+| In Codex, open a new session and ask:                                              |
+|     "Use the polycrew tools: which AI CLIs are ready, and how much limit is left?" |
+| In Gemini CLI, open a new session and ask:                                         |
+|     "Use the polycrew tools: which AI CLIs are ready, and how much limit is left?" |
+| In Antigravity, signed in, open a new session and ask:                             |
+|     "Use the polycrew tools: which AI CLIs are ready, and how much limit is left?" |
++------------------------------------------------------------------------------------+
+Experimental: Gemini CLI, Antigravity CLI (agy). They are registered, but a model round trip from each is not proven yet.
+```
+
+### Connect or disconnect one CLI
+
+```bash
+polycrew connect codex --dry-run   # see what it would write
+polycrew connect codex             # do it
+polycrew connect codex --remove    # undo exactly what it added
+```
+
+Hosts are `claude`, `codex`, `gemini`, `antigravity` or `all`. Any config file it edits is backed up beside itself first. In Codex's app or TUI, Codex asks before each polycrew tool call; `codex exec` cannot ask, so for scripts add `default_tools_approval_mode = "approve"` under `[mcp_servers.polycrew]` in `~/.codex/config.toml` yourself if you want those calls to run unasked.
 
 Once it is published on PyPI, `pipx install polycrew-bridge` does the same.
 

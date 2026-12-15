@@ -25,59 +25,83 @@ council of several, means another CLI. PolyCrew Bridge lets the CLI you work in 
 subagent. The other CLI works in its own session, with its own tools and permission rules, and its answer comes back
 to your conversation, with the whole text kept on disk.
 
-<p align="center"><img src="docs/media/hero.png" alt="PolyCrew Bridge: one bridge line joins Claude Code, Codex, Antigravity and Gemini CLI; install with pipx install polycrew-bridge." width="760"></p>
+<p align="center"><img src="docs/media/demo.gif" alt="A replay of a real run: polycrew review on stats.py with Codex as the reviewer. After 36 seconds Codex’s three findings come back, each with what breaks and a fix." width="820"></p>
+
+<p align="center"><sub>A replay of a real run: polycrew asks Codex to review a file with two planted bugs. Codex finds both in 36 seconds.</sub></p>
 
 ## Quick start
 
-You need Python 3.9 or newer and at least one of these CLIs, installed and signed in: Claude Code, the Codex CLI,
-Antigravity (`agy`) or the Gemini CLI. With two CLIs from different vendors, the cross-family features open up.
+Four steps. Each one says what it needs and how to tell it worked.
 
-**1. Install.** The package is not on PyPI yet, so install it from GitHub:
+### Step 1. Have at least one AI coding CLI, signed in
+
+PolyCrew Bridge runs the CLIs you already have, under your own plans. One is enough to start; two from different
+vendors open up reviews, councils and second opinions across model families.
+
+| CLI | Install | Sign in |
+|---|---|---|
+| Claude Code | `npm install -g @anthropic-ai/claude-code` | `claude auth login` (or run `claude` and type `/login`) |
+| Codex CLI | `npm install -g @openai/codex` | `codex login` |
+| Gemini CLI | `npm install -g @google/gemini-cli` | run `gemini` and pick a sign-in |
+| Antigravity (`agy`) | from Google's Antigravity download page | `agy login` |
+
+You also need Python 3.9 or newer (`python3 --version`). Nothing else: no API key, no account with us.
+
+### Step 2. Install PolyCrew Bridge
+
+One line. It checks Python, installs the bridge with pipx (and pipx itself for your user if it is missing, never with
+sudo), then starts the guided setup:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/developerjillur/polycrew-bridge/main/install.sh | sh
+```
+
+Prefer to see each command? Do the same by hand:
 
 ```bash
 pipx install git+https://github.com/developerjillur/polycrew-bridge
+polycrew setup
 ```
 
-`pipx install polycrew-bridge` works too (once published on PyPI). Or clone the repository and run `./setup.sh`,
-which also installs the Claude Code plugin when `claude` is on your PATH:
+(`pipx install polycrew-bridge` will work once the package is on PyPI. From a clone, `./setup.sh` does the same.)
 
-```bash
-git clone https://github.com/developerjillur/polycrew-bridge && cd polycrew-bridge && ./setup.sh
-```
+### Step 3. Let the guided setup connect your CLIs
 
-**2. See what the bridge found.**
+`polycrew setup` walks through seven numbered steps: it finds every AI CLI on the machine, prints the install or
+sign-in command for any that is missing or signed out, puts `polycrew` on your PATH, and asks for each CLI it found:
+"Connect polycrew to Codex CLI? [Y/n]". A yes registers the bridge in that CLI (its MCP tools and a short skill), with a
+backup of any config file it edits. Add `--dry-run` to see every file and command first without changing anything, and
+`--yes` to answer yes to all. One CLI at a time: `polycrew connect codex`, and `--remove` undoes exactly what it added.
+The whole output of a real dry run is in [Getting started](docs/getting-started.md#what-the-guided-setup-does).
+
+| Host | Status | What `connect` adds |
+|---|---|---|
+| Claude Code | tested | a local plugin: relay agents, the skill, a session-start status line, the MCP server |
+| Codex CLI | tested (MCP round trip) | the MCP server with long-call timeouts in `config.toml`, a skill in `~/.codex/skills` |
+| Gemini CLI | experimental | the MCP server at user scope, a skill in `~/.gemini/skills` |
+| Antigravity | experimental | a plugin folder installed with `agy plugin install` |
+
+When setup ends, check the result at any time:
 
 ```bash
 polycrew doctor
 ```
 
-```text
-ok   python         3.9.6
-ok   bridge home    ~/demo/home
-ok   codex          ready (~/.local/bin/codex)
-ok   agy            ready (~/.local/bin/agy)
-ok   gemini         ready (/opt/homebrew/bin/gemini)
-ok   claude         ready (~/.local/bin/claude)
-ok   ffmpeg         found (/opt/homebrew/bin/ffmpeg)
-FIX  polycrew on PATH not linked yet: run setup.sh
-ok   ready targets  codex, agy, gemini, claude
-ok   claude plugin  not installed from this bridge home: run setup.sh (polycrew itself works without it; Claude Code: npm install -g @anthropic-ai/claude-code)
-ok   machine        load 17 on 14 cores, memory normal: room for agents; runs work at nice 5
-ok   full control   off: runs have write access unless the lead names another (`polycrew trust on`, in your own terminal)
-```
+Every row says `ok` or names its fix. A missing CLI gets the way to install it and a signed-out one its sign-in
+command, printed, never run for you.
 
-That run came before `./setup.sh` had linked the command, so one row says `FIX` and names the fix; the current code
-adds a `studio` row. A missing CLI gets the way to install it and a signed-out one its sign-in command, printed,
-never run for you.
+### Step 4. Try it
 
-**3. Get a review from another model family.**
+Open a new chat in the CLI you connected and ask in plain words:
 
-```bash
-polycrew review --diff --wait 540                 # your uncommitted changes
-polycrew review stats.py --by codex --wait 540    # named files, a reviewer you choose
-```
+| In | Ask |
+|---|---|
+| Claude Code | "Get a review of my uncommitted changes from Codex." |
+| Codex | "Use the polycrew tools to ask Gemini for a second opinion on this file." |
+| Gemini CLI or Antigravity | "Use the polycrew tools: which AI CLIs are ready, and how much limit is left?" |
+| Any terminal | `polycrew review --diff --wait 540` |
 
-Real output of the second form, on a small `stats.py` (the demo folder shortened to `~/demo`):
+Real output of a terminal review, on a small `stats.py` with two planted bugs (the demo folder shortened to `~/demo`):
 
 ```text
 review v-e4b55be8 | ended | verdict: fix-first | 3 findings
@@ -95,8 +119,58 @@ codex: top_three returns the lowest scores in ascending order, directly contradi
 Check each finding against the code before you act on it: a reviewer can be wrong. Grade a reviewer's work with `polycrew grade RUN 1-5`: the picker counts it.
 ```
 
-**4. From inside Claude Code.** With the plugin installed, start a new chat and ask in plain words, for example "ask
-Codex to review this file". Without the plugin, Claude Code can still run `polycrew` through its shell.
+### Or let your AI CLI install it for you
+
+Paste one of these into the CLI you use. It runs the same steps and tells you what it found. Each CLI asks before a
+command that needs the network or writes outside your project: say yes to the install commands it names.
+
+<details>
+<summary><b>Prompt for Claude Code</b></summary>
+
+```text
+Install PolyCrew Bridge (https://github.com/developerjillur/polycrew-bridge) for me, step by step:
+1. Check that python3 is 3.9 or newer. Check that pipx is installed; if it is not, install it for my user with
+   `python3 -m pip install --user pipx` and run `python3 -m pipx ensurepath`. Never use sudo.
+2. Run `pipx install git+https://github.com/developerjillur/polycrew-bridge`.
+3. Run `polycrew setup --yes` and show me its output.
+4. Run `polycrew doctor`. Tell me in plain words which AI CLIs are ready, which are missing or signed out, and the
+   exact command that fixes each one. Do not run any sign-in command for me.
+5. Tell me to start a new chat so the plugin loads, and give me one thing to try first.
+```
+</details>
+
+<details>
+<summary><b>Prompt for Codex CLI</b></summary>
+
+```text
+Install PolyCrew Bridge (https://github.com/developerjillur/polycrew-bridge) for me, step by step. Ask me before each
+command that needs the network or writes outside this folder.
+1. Check that python3 is 3.9 or newer. Check that pipx is installed; if it is not, install it for my user with
+   `python3 -m pip install --user pipx` and run `python3 -m pipx ensurepath`. Never use sudo.
+2. Run `pipx install git+https://github.com/developerjillur/polycrew-bridge`.
+3. Run `polycrew setup --yes` and show me its output, including what it wrote to my Codex config.
+4. Run `polycrew doctor`. Tell me in plain words which AI CLIs are ready, which are missing or signed out, and the
+   exact command that fixes each one. Do not run any sign-in command for me.
+5. Tell me to start a new Codex session so the polycrew tools load, and give me one thing to try first.
+```
+</details>
+
+<details>
+<summary><b>Prompt for Gemini CLI or Antigravity</b></summary>
+
+```text
+Install PolyCrew Bridge (https://github.com/developerjillur/polycrew-bridge) for me, step by step. Ask me before each
+command that needs the network or writes outside this folder.
+1. Check that python3 is 3.9 or newer. Check that pipx is installed; if it is not, install it for my user with
+   `python3 -m pip install --user pipx` and run `python3 -m pipx ensurepath`. Never use sudo.
+2. Run `pipx install git+https://github.com/developerjillur/polycrew-bridge`.
+3. Run `polycrew setup --yes` and show me its output.
+4. Run `polycrew doctor`. Tell me in plain words which AI CLIs are ready, which are missing or signed out, and the
+   exact command that fixes each one. Do not run any sign-in command for me.
+5. Tell me to start a new session (in Gemini CLI, in a folder I trust) so the polycrew tools load, and give me one
+   thing to try first.
+```
+</details>
 
 ## Features
 
@@ -139,7 +213,7 @@ Every command explains itself with `polycrew COMMAND --help`.
 | Runs you can leave alone | Why it helps you | Command |
 |---|---|---|
 | Proof before "done": your test command, a file the task has to write, a JSON Schema (types, fields, nesting) | Failed work goes back to the agent; a check that still fails ends the run `failed`, never `done` | `--check "make test"`, `--expect`, `--schema` |
-| A queue: four runs at once by default, a lower CPU priority, one at a time on a busy machine | Helps keep your machine usable | `polycrew ps`, `priority RUN high` |
+| A queue: four runs at once by default, a lower CPU priority (nice 5), one at a time on a busy machine | Helps keep your machine usable | `polycrew ps`, `priority RUN high` |
 | Retries after a lost connection or a stall (two by default), in the same conversation where the CLI allows; a usage limit stops with the reset time or waits | A network cut doesn't end a long task on the first try | `--on-limit wait`, `--fallback agy`, `polycrew resume RUN` |
 | Explains how a run ended, from its record: cause, tries, the CLI's last error lines, what to do next | No digging through logs | `polycrew why RUN` |
 | Follows and reads back a run: live steps, the whole answer, the event log, a session as one text, where the time went | Long answers stay whole, also in pipes and files | `polycrew watch`, `wait`, `result`, `log`, `transcript`, `profile` |
@@ -170,7 +244,7 @@ Every command explains itself with `polycrew COMMAND --help`.
   <tr><td width="50%"><img src="docs/media/card-image.png" alt="A photo of a sourdough loaf cooling on a wire rack by a window, made by polycrew image with Antigravity's image tool and judged PASS by Codex, beside the brief it was made from."><br><code>polycrew image</code>: Antigravity draws, Codex judges, the brief stays beside it.</td>
       <td width="50%"><img src="docs/media/card-design.png" alt="An example of layered design: this project's social preview shown as its fill, shapes, text and logo layers, and the finished 1280 by 640 image."><br><code>polycrew design</code>: a social card built from layers, typeset from real fonts.</td></tr>
   <tr><td width="50%"><img src="docs/media/card-check.png" alt="An example report checked by polycrew check: two claims, &quot;All tests pass&quot; and &quot;Pushed to main&quot;, are flagged because no evidence backs them."><br><code>polycrew check</code>: two claims flagged because nothing beside them backs them.</td>
-      <td width="50%"><img src="docs/media/card-hosts.png" alt="Four tiles: Claude Code hosts the bridge today (tested); Codex, Antigravity and Gemini CLI are planned as hosts, with what each does as a target today."><br>Claude Code hosts the bridge today; the other CLIs take tasks.</td></tr>
+      <td width="50%"><img src="docs/media/card-hosts.png" alt="Four tiles: the four CLIs, with what each does as a target today and how far each is as a host."><br>Claude Code and Codex host the bridge today; Gemini CLI and Antigravity are experimental hosts.</td></tr>
 </table>
 
 ## How it works
@@ -213,12 +287,12 @@ give it and keeps its own conversation for follow-ups. Its limits, before you in
 | CLI | As a target (takes tasks) | As a host (calls the bridge) |
 |---|---|---|
 | Claude Code (`claude`) | yes; reads images | tested, through the plugin and MCP |
-| Codex CLI (`codex`) | yes; reads images, reads video as frame pictures, makes images | planned ([help wanted](https://github.com/developerjillur/polycrew-bridge/issues?q=is%3Aissue+label%3A%22help+wanted%22)) |
-| Antigravity (`agy`) | yes; reads images, watches video, hears audio, makes images | planned ([help wanted](https://github.com/developerjillur/polycrew-bridge/issues?q=is%3Aissue+label%3A%22help+wanted%22)) |
-| Gemini CLI (`gemini`) | experimental: no signed-in run tested yet | not tested |
+| Codex CLI (`codex`) | yes; reads images, reads video as frame pictures, makes images | tested: `polycrew connect codex`, an MCP round trip from Codex proven |
+| Antigravity (`agy`) | yes; reads images, watches video, hears audio, makes images | experimental: `polycrew connect antigravity`, plugin validated, no model round trip yet ([help wanted](https://github.com/developerjillur/polycrew-bridge/issues?q=is%3Aissue+label%3A%22help+wanted%22)) |
+| Gemini CLI (`gemini`) | experimental: no signed-in run tested yet | experimental: `polycrew connect gemini`, the server connects, no model round trip yet |
 
-- **Hosts.** Claude Code is the tested host. Any shell can run `polycrew`, but the plugin and its skill are written
-  for Claude Code today.
+- **Hosts.** Claude Code and Codex are tested hosts. Gemini CLI and Antigravity are connected by `polycrew connect`
+  but a model round trip from them is not proven yet. Any shell can run `polycrew`.
 - **Platforms.** CI runs on macOS. Linux is in progress: four tests need macOS's sandbox, because below full access
   `--check` runs confined under `sandbox-exec`. Windows is not supported.
 - **Setup.** You install each CLI and sign in to it yourself. `polycrew doctor` says how to get and sign in to each.
@@ -281,7 +355,7 @@ opens those up.
 
 ## Contributing
 
-Issues and pull requests are welcome, above all for Codex and Antigravity as hosts and for Linux. The offline tests
+Issues and pull requests are welcome, above all for Gemini CLI and Antigravity as hosts and for Linux. The offline tests
 need no account and spend nothing: stand-in CLIs under `tests/fakes/` replay the real CLIs' event shapes.
 
 ```bash

@@ -20,7 +20,7 @@ from . import brand, adapters, core, hosts, integrate
 HOST_ORDER = ("claude", "codex", "gemini", "antigravity")
 INFO = {
     "claude": {"label": "Claude Code", "target": "claude", "tested": True},
-    "codex": {"label": "Codex CLI", "target": "codex", "tested": False},
+    "codex": {"label": "Codex CLI", "target": "codex", "tested": True},
     "gemini": {"label": "Gemini CLI", "target": "gemini", "tested": False},
     "antigravity": {"label": "Antigravity CLI (agy)", "target": "agy", "tested": False},
 }
@@ -491,6 +491,7 @@ def _verify_codex(ctx, codex):
             NAME, got.get("enabled"), got.get("tool_timeout_sec"), got.get("startup_timeout_sec")))
     except ValueError:
         ctx.say("could not check it with `codex mcp get %s --json` (%s)" % (NAME, (err or out).strip()[:120] or "no answer"))
+    ctx.say("In the Codex app or TUI, Codex asks before each %s tool call. `codex exec` cannot ask, so for scripts add default_tools_approval_mode = \"approve\" under [mcp_servers.%s] yourself, if you want those calls to run unasked." % (NAME, NAME))
 
 
 def _write_skill(ctx, path, host):
