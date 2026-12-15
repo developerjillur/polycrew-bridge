@@ -1,0 +1,2 @@
+#!/bin/sh
+exec "${POLYCREW_PYTHON:-python3}" "$(dirname "$0")/_fake.py" codex "$@"

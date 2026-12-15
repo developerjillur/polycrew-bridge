@@ -1,0 +1,23 @@
+#!/bin/sh
+# polycrew: the PolyCrew Bridge launcher of a clone. Follows its own symlink, so a link in ~/.local/bin works from any folder.
+self="$0"
+while [ -L "$self" ]; do
+  link="$(readlink "$self")"
+  case "$link" in
+    /*) self="$link" ;;
+    *) self="$(dirname "$self")/$link" ;;
+  esac
+done
+root="$(cd "$(dirname "$self")/.." && pwd -P)"
+py="${POLYCREW_PYTHON:-}"
+if [ -z "$py" ]; then
+  # python3 on the PATH first; /usr/bin/python3 last, and only where it is a real interpreter (on a Mac without the
+  # Command Line Tools it is a stub that opens an install dialog)
+  for c in python3 python3.13 python3.12 python3.11 python3.10 python3.9 /usr/bin/python3; do
+    case "$c" in /usr/bin/python3) [ "$(uname -s)" = Darwin ] && ! xcode-select -p >/dev/null 2>&1 && continue ;; esac
+    if command -v "$c" >/dev/null 2>&1 && "$c" -I -B -c 'import sys; sys.exit(sys.version_info < (3, 9))' >/dev/null 2>&1; then py="$c"; break; fi
+  done
+fi
+if [ -z "$py" ]; then echo "polycrew: Python 3.9 or newer is required (set POLYCREW_PYTHON to one)" >&2; exit 2; fi
+# -I: the caller's folder and PYTHONPATH stay off the import path (see polycrew_bridge/_entry.py)
+exec "$py" -I "$root/polycrew_bridge/_entry.py" "$@"

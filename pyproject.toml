@@ -1,0 +1,44 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "polycrew-bridge"
+dynamic = ["version"]
+description = "Let one AI coding CLI give tasks to the others (Claude Code, Codex, Antigravity, Gemini) as subagents."
+readme = "README.md"
+requires-python = ">=3.9"
+license = {text = "MIT"}
+authors = [{name = "Jillur Rahman"}]
+keywords = ["ai", "agents", "cli", "codex", "claude-code", "gemini", "antigravity", "mcp", "subagents"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Environment :: Console",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: MacOS",
+    "Operating System :: POSIX :: Linux",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Software Development",
+]
+dependencies = []
+
+[project.urls]
+Homepage = "https://github.com/developerjillur/polycrew-bridge"
+Repository = "https://github.com/developerjillur/polycrew-bridge"
+Issues = "https://github.com/developerjillur/polycrew-bridge/issues"
+Changelog = "https://github.com/developerjillur/polycrew-bridge/blob/main/CHANGELOG.md"
+
+[project.scripts]
+polycrew = "polycrew_bridge.cli:main"
+
+[tool.setuptools]
+packages = ["polycrew_bridge", "polycrew_bridge.adapters"]
+
+[tool.setuptools.dynamic]
+version = {attr = "polycrew_bridge.core.VERSION"}
