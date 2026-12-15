@@ -11,6 +11,7 @@
 !/Makefile
 !/pyproject.toml
 !/setup.sh
+!/install.sh
 !/docs/
 /docs/*
 !/docs/*.md
@@ -18,6 +19,7 @@
 /docs/media/*
 !/docs/media/*.png
 !/docs/media/*.svg
+!/docs/media/*.gif
 !/docs/media/licenses/
 /docs/media/licenses/*
 !/docs/media/licenses/*.txt
@@ -42,6 +44,7 @@
 !/tests/fakes/
 /tests/fakes/*
 !/tests/fakes/_fake.py
+!/tests/fakes/_hosts.py
 !/tests/fakes/agy
 !/tests/fakes/claude
 !/tests/fakes/codex
