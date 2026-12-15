@@ -22,7 +22,7 @@ INFO = {
     "claude": {"label": "Claude Code", "target": "claude", "tested": True},
     "codex": {"label": "Codex CLI", "target": "codex", "tested": True},
     "gemini": {"label": "Gemini CLI", "target": "gemini", "tested": False},
-    "antigravity": {"label": "Antigravity CLI (agy)", "target": "agy", "tested": False},
+    "antigravity": {"label": "Antigravity CLI (agy)", "target": "agy", "tested": True},
 }
 ALIASES = {"agy": "antigravity", "claude-code": "claude", "gemini-cli": "gemini"}
 NAME = brand.MCP_SERVER                                         # the MCP server's name in every host
@@ -594,6 +594,8 @@ def gemini_connect(ctx, opts):
         line = next((x.strip() for x in (out + "\n" + err).splitlines() if NAME + ":" in x), "")
         ctx.say("checked     gemini mcp list: %s" % (line.replace(str(Path.home()), "~") if line else "%s was not in the list" % NAME))
     ctx.say("Gemini CLI lists a server as Disabled in a folder it does not trust yet; trust the folder where you work and it connects.")
+    ctx.say("Google no longer serves the Gemini CLI to individual Gemini Code Assist sign-ins; with one of those, use Antigravity "
+            "(`%s connect antigravity`) or a Gemini API key." % brand.COMMAND)
     return {"host": "gemini", "status": "connected"}
 
 

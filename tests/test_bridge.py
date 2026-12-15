@@ -1420,6 +1420,11 @@ class TestRecovery(BridgeCase):
         line = [l for l in out.splitlines() if l.startswith("gemini")][0]
         self.assertIn("NOT SERVED", line)
         self.assertIn("give the task to the agy target", line)
+        code, out, err = self.polycrew("doctor")                            # doctor names it too, with no sign-in advice
+        row = [l for l in out.splitlines() if l.split()[1:2] == ["gemini"]][0]
+        self.assertIn("not served for this account", row)
+        self.assertIn("signing in again does not help", row)
+        self.assertNotIn("to sign in", row)
         code, out, err = self.polycrew("run", "gemini", "x")
         self.assertEqual(code, 1)
         self.assertIn("give the task to the agy target", err)

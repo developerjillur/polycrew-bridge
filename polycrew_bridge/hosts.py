@@ -29,6 +29,14 @@ def install_hint(target):
     return known(target).get("install", "")
 
 
+def gone_hint(target):
+    """What to do when the vendor no longer serves this CLI for the signed-in account."""
+    if target == "gemini":
+        return ("Google moved individual Gemini Code Assist accounts to Antigravity: give tasks to `agy`, "
+                "or use the Gemini CLI with a Gemini API key (GEMINI_API_KEY)")
+    return "give its tasks to another ready CLI"
+
+
 def signin_hint(target):
     """How to sign in to the CLI of a target, or "" for an unknown target."""
     return known(target).get("signin", "")

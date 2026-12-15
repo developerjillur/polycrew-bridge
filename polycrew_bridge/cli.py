@@ -995,6 +995,9 @@ def cmd_doctor(args, snapshot=None):
         val = "%s (%s)" % (e.get("state"), (e.get("probe") or {}).get("path") or "no binary")
         if e.get("state") == "missing" and hosts.install_hint(n):
             val += ": to get it, %s" % hosts.install_hint(n)
+        elif e.get("state") == "signed-out" and e.get("gone"):
+            val = "not served for this account (%s): signing in again does not help; %s" % (
+                (e.get("probe") or {}).get("path") or "no binary", hosts.gone_hint(n))
         elif e.get("state") == "signed-out" and hosts.signin_hint(n):
             val += ": to sign in, %s" % hosts.signin_hint(n)
         rows.append((n, val, e.get("state") != "unread"))

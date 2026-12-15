@@ -269,8 +269,9 @@ def _finish(g, results, snap):
         g.say(row, indent=0)
     exp = [h for h in done if not connect.INFO[h]["tested"]]
     if exp:
-        g.say("Experimental: %s. They are registered, but a model round trip from each is not proven yet." % ", ".join(
-            connect.INFO[h]["label"] for h in exp), indent=0)
+        g.say("Experimental: %s. %s registered, but a model round trip from %s is not proven yet." % (
+            ", ".join(connect.INFO[h]["label"] for h in exp), "They are" if len(exp) > 1 else "It is",
+            "each" if len(exp) > 1 else "it"), indent=0)
 
 
 def run(only=None, yes=False, dry=False, out=None, stdin=None):

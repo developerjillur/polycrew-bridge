@@ -68,7 +68,7 @@ Step 5 of 7: Which CLIs should use PolyCrew Bridge
   Connect polycrew to Claude Code? [Y/n]  (dry run: not asked)
   Connect polycrew to Codex CLI? [Y/n]  (dry run: not asked)
   Connect polycrew to Gemini CLI? (experimental) [Y/n]  (dry run: not asked)
-  Connect polycrew to Antigravity CLI (agy)? (experimental) [Y/n]  (dry run: not asked)
+  Connect polycrew to Antigravity CLI (agy)? [Y/n]  (dry run: not asked)
 
 Step 6 of 7: Connecting
 
@@ -91,9 +91,10 @@ Connecting Gemini CLI (experimental: not yet proven by a live model round trip)
   would run   gemini mcp add --scope user --description 'PolyCrew Bridge' polycrew ~/polycrew-bridge/bin/polycrew mcp
   would write ~/.gemini/skills/polycrew/SKILL.md (a skill that says when to use the tools)
   Gemini CLI lists a server as Disabled in a folder it does not trust yet; trust the folder where you work and it connects.
+  Google no longer serves the Gemini CLI to individual Gemini Code Assist sign-ins; with one of those, use Antigravity (`polycrew connect antigravity`) or a Gemini API key.
   dry run: nothing was changed
 
-Connecting Antigravity CLI (agy) (experimental: not yet proven by a live model round trip)
+Connecting Antigravity CLI (agy)
   would write ~/.polycrew/agy-plugin/polycrew (plugin.json, skills/polycrew/SKILL.md, mcp_config.json)
   would run   agy plugin validate ~/.polycrew/agy-plugin/polycrew (read-only; the install only follows when it passes)
   would run   agy plugin install ~/.polycrew/agy-plugin/polycrew
@@ -116,7 +117,7 @@ Step 7 of 7: Check, and what to try next
 | In Antigravity, signed in, open a new session and ask:                             |
 |     "Use the polycrew tools: which AI CLIs are ready, and how much limit is left?" |
 +------------------------------------------------------------------------------------+
-Experimental: Gemini CLI, Antigravity CLI (agy). They are registered, but a model round trip from each is not proven yet.
+Experimental: Gemini CLI. It is registered, but a model round trip from it is not proven yet.
 ```
 
 ### Connect or disconnect one CLI

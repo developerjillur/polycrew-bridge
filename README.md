@@ -42,7 +42,7 @@ vendors open up reviews, councils and second opinions across model families.
 |---|---|---|
 | Claude Code | `npm install -g @anthropic-ai/claude-code` | `claude auth login` (or run `claude` and type `/login`) |
 | Codex CLI | `npm install -g @openai/codex` | `codex login` |
-| Gemini CLI | `npm install -g @google/gemini-cli` | run `gemini` and pick a sign-in |
+| Gemini CLI | `npm install -g @google/gemini-cli` | a Gemini API key (`GEMINI_API_KEY`); Google no longer serves it to individual Gemini Code Assist sign-ins |
 | Antigravity (`agy`) | from Google's Antigravity download page | `agy login` |
 
 You also need Python 3.9 or newer (`python3 --version`). Nothing else: no API key, no account with us.
@@ -79,7 +79,8 @@ The whole output of a real dry run is in [Getting started](docs/getting-started.
 | Claude Code | tested | a local plugin: relay agents, the skill, a session-start status line, the MCP server |
 | Codex CLI | tested (MCP round trip) | the MCP server with long-call timeouts in `config.toml`, a skill in `~/.codex/skills` |
 | Gemini CLI | experimental | the MCP server at user scope, a skill in `~/.gemini/skills` |
-| Antigravity | experimental | a plugin folder installed with `agy plugin install` |
+
+| Antigravity | tested (MCP round trip) | a plugin folder installed with `agy plugin install` |
 
 When setup ends, check the result at any time:
 
@@ -98,7 +99,7 @@ Open a new chat in the CLI you connected and ask in plain words:
 |---|---|
 | Claude Code | "Get a review of my uncommitted changes from Codex." |
 | Codex | "Use the polycrew tools to ask Gemini for a second opinion on this file." |
-| Gemini CLI or Antigravity | "Use the polycrew tools: which AI CLIs are ready, and how much limit is left?" |
+| Antigravity or Gemini CLI | "Use the polycrew tools: which AI CLIs are ready, and how much limit is left?" |
 | Any terminal | `polycrew review --diff --wait 540` |
 
 Real output of a terminal review, on a small `stats.py` with two planted bugs (the demo folder shortened to `~/demo`):
@@ -156,7 +157,7 @@ command that needs the network or writes outside this folder.
 </details>
 
 <details>
-<summary><b>Prompt for Gemini CLI or Antigravity</b></summary>
+<summary><b>Prompt for Antigravity or Gemini CLI</b></summary>
 
 ```text
 Install PolyCrew Bridge (https://github.com/developerjillur/polycrew-bridge) for me, step by step. Ask me before each
@@ -244,7 +245,7 @@ Every command explains itself with `polycrew COMMAND --help`.
   <tr><td width="50%"><img src="docs/media/card-image.png" alt="A photo of a sourdough loaf cooling on a wire rack by a window, made by polycrew image with Antigravity's image tool and judged PASS by Codex, beside the brief it was made from."><br><code>polycrew image</code>: Antigravity draws, Codex judges, the brief stays beside it.</td>
       <td width="50%"><img src="docs/media/card-design.png" alt="An example of layered design: this project's social preview shown as its fill, shapes, text and logo layers, and the finished 1280 by 640 image."><br><code>polycrew design</code>: a social card built from layers, typeset from real fonts.</td></tr>
   <tr><td width="50%"><img src="docs/media/card-check.png" alt="An example report checked by polycrew check: two claims, &quot;All tests pass&quot; and &quot;Pushed to main&quot;, are flagged because no evidence backs them."><br><code>polycrew check</code>: two claims flagged because nothing beside them backs them.</td>
-      <td width="50%"><img src="docs/media/card-hosts.png" alt="Four tiles: the four CLIs, with what each does as a target today and how far each is as a host."><br>Claude Code and Codex host the bridge today; Gemini CLI and Antigravity are experimental hosts.</td></tr>
+      <td width="50%"><img src="docs/media/card-hosts.png" alt="Four tiles: the four CLIs, with what each does as a target today and how far each is as a host."><br>Claude Code, Codex and Antigravity host the bridge today; Gemini CLI is an experimental host.</td></tr>
 </table>
 
 ## How it works
@@ -288,11 +289,12 @@ give it and keeps its own conversation for follow-ups. Its limits, before you in
 |---|---|---|
 | Claude Code (`claude`) | yes; reads images | tested, through the plugin and MCP |
 | Codex CLI (`codex`) | yes; reads images, reads video as frame pictures, makes images | tested: `polycrew connect codex`, an MCP round trip from Codex proven |
-| Antigravity (`agy`) | yes; reads images, watches video, hears audio, makes images | experimental: `polycrew connect antigravity`, plugin validated, no model round trip yet ([help wanted](https://github.com/developerjillur/polycrew-bridge/issues?q=is%3Aissue+label%3A%22help+wanted%22)) |
-| Gemini CLI (`gemini`) | experimental: no signed-in run tested yet | experimental: `polycrew connect gemini`, the server connects, no model round trip yet |
+| Antigravity (`agy`) | yes; reads images, watches video, hears audio, makes images | tested: `polycrew connect antigravity`, an MCP round trip from Antigravity proven |
+| Gemini CLI (`gemini`) | experimental: needs a Gemini API key (Google refuses individual Code Assist sign-ins); `polycrew doctor` says so | experimental: `polycrew connect gemini`, the server connects, no model round trip yet ([help wanted](https://github.com/developerjillur/polycrew-bridge/issues?q=is%3Aissue+label%3A%22help+wanted%22)) |
 
-- **Hosts.** Claude Code and Codex are tested hosts. Gemini CLI and Antigravity are connected by `polycrew connect`
-  but a model round trip from them is not proven yet. Any shell can run `polycrew`.
+- **Hosts.** Claude Code, Codex and Antigravity are tested hosts. Gemini CLI is connected by `polycrew connect`, but
+  Google no longer serves it to individual Gemini Code Assist sign-ins, so a model round trip from it needs a Gemini
+  API key and is not proven yet. Any shell can run `polycrew`.
 - **Platforms.** CI runs on macOS. Linux is in progress: four tests need macOS's sandbox, because below full access
   `--check` runs confined under `sandbox-exec`. Windows is not supported.
 - **Setup.** You install each CLI and sign in to it yourself. `polycrew doctor` says how to get and sign in to each.
@@ -355,7 +357,7 @@ opens those up.
 
 ## Contributing
 
-Issues and pull requests are welcome, above all for Gemini CLI and Antigravity as hosts and for Linux. The offline tests
+Issues and pull requests are welcome, above all for Gemini CLI as a host and for Linux. The offline tests
 need no account and spend nothing: stand-in CLIs under `tests/fakes/` replay the real CLIs' event shapes.
 
 ```bash
