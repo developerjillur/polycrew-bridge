@@ -570,7 +570,7 @@ class TestClaudeSide(BridgeCase):
             p.stdin.flush()
             self.assertEqual(json.loads(p.stdout.readline())["error"]["code"], -32700)
             tools = rpc(2, "tools/list")["result"]["tools"]
-            self.assertEqual(len(tools), 19)                                       # 0.12.0 added bridge_eye, 0.13.0 bridge_image and bridge_check
+            self.assertEqual(len(tools), 20)                                       # 0.12.0 added bridge_eye, 0.13.0 bridge_image, bridge_check and bridge_design
             self.assertTrue({"bridge_pick", "bridge_review", "bridge_grade", "bridge_council", "bridge_eye"} <= set(t["name"] for t in tools))
             for t in tools:
                 self.assertEqual(t["inputSchema"]["type"], "object")

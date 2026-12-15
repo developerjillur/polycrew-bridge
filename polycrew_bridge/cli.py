@@ -9,7 +9,7 @@ import signal
 import subprocess
 import sys
 
-from . import brand, adapters, bench, book, core, council, eye, hosts, image, know, notes, registry, review, router, runs, truth, view
+from . import brand, adapters, bench, book, core, council, design, eye, hosts, image, know, notes, registry, review, router, runs, truth, view
 
 
 def _out(args, data, text):
@@ -823,6 +823,45 @@ def cmd_image(args):
     return image.exit_code(job)
 
 
+def cmd_design(args):
+    act = args.design_cmd
+    if act == "presets":
+        rows = [design.need_preset(args.id)] if args.id else design.find_presets(args.find)
+        _out(args, rows, "\n".join([design.preset_line(p) for p in rows] + [
+            "%d presets. Sizes and safe zones are as read on the dates shown (quarterly re-check advised); each row's source is in --json" % len(rows)]))
+        return 0
+    if act == "new":
+        spec = design.starter(args.preset, plate=args.plate, logo=args.logo)
+        out = os.path.abspath(os.path.expanduser(args.out or "design.json"))
+        if os.path.exists(out) and not args.force:
+            raise core.BridgeError("%s exists: name another file with --out, or --force to replace it" % out, code=1, kind="refused")
+        with open(out, "w", encoding="utf-8") as f:
+            f.write(json.dumps(spec, indent=1, ensure_ascii=False) + "\n")
+        _out(args, {"spec": out, "preset": args.preset}, "wrote %s (%s)\nnext: edit the words, then `%s design lint %s` and `%s design render %s`" % (
+            out, args.preset, brand.COMMAND, core.short(out), brand.COMMAND, core.short(out)))
+        return 0
+    if act == "fonts":
+        if args.fonts_cmd == "list":
+            try:
+                rows = [f for f in design.catalog(os.getcwd()) if not args.find or args.find.lower() in f["family"].lower()]
+                _out(args, rows, design.fonts_text(rows))
+            except core.BridgeError:
+                rows = [(l, p) for l, p in design.font_files(os.getcwd()) if not args.find or args.find.lower() in os.path.basename(p).lower()]
+                _out(args, [{"source": l, "path": p} for l, p in rows], design.fonts_text(rows, plain=True))
+            return 0
+        got = design.fetch_font(args.url, args.licence, name=args.name, accept_unrecognised=args.accept_unrecognised_licence)
+        _out(args, got, "saved %s (%s %s)\nlicence: %s\nsource note: %s\nuse it in a spec as \"%s:400\"" % (
+            got["path"], got["family"], got["style"], got["licence"], got["source"], got["family"]))
+        return 0
+    if act == "lint":
+        res = design.lint(args.spec, only=args.preset)
+        _out(args, res, design.lint_text(res))
+        return 1 if res["errors"] or (args.strict and res["warnings"]) else 0
+    res = design.render(args.spec, out=args.out, only=args.preset, formats=args.format or ["png"], quality=args.quality, force=args.force)
+    _out(args, res, design.render_text(res))
+    return 0 if res["ok"] else 1
+
+
 def cmd_check(args):
     name = args.file
     if args.file == "-":
@@ -1335,6 +1374,56 @@ def parser():
     q.add_argument("name", nargs="?")
     q.add_argument("--full", action="store_true", help="the whole file, not only its Core rules")
     q.set_defaults(fn=cmd_image)
+    p.set_defaults(fn=lambda a: (p.print_help(), 2)[1])
+
+    p = sp.add_parser("design", help="logos, banners and social cards as layers of data: typeset from real fonts, rendered with Pillow, linted "
+                                     "(contrast, safe zone, overflow, small text); needs the studio extra except for new and fonts list",
+                      epilog=f"{brand.COMMAND} design new --preset og-image --out card.json | {brand.COMMAND} design lint card.json | "
+                             f"{brand.COMMAND} design render card.json --preset og-image --preset ig-portrait --format png --format jpg | "
+                             f"{brand.COMMAND} design presets --find youtube | {brand.COMMAND} design fonts list")
+    dsp = p.add_subparsers(dest="design_cmd")
+    q = dsp.add_parser("new", help="write a starter spec for a platform preset")
+    q.add_argument("--preset", required=True, metavar="ID", help=f"a preset id (`{brand.COMMAND} design presets`)")
+    q.add_argument("--out", metavar="FILE", help="the spec file to write (default design.json)")
+    q.add_argument("--plate", metavar="FILE", help="a text-free picture to lay under the words (for example one made by `%s image`)" % brand.COMMAND)
+    q.add_argument("--logo", metavar="FILE", help="a logo picture to place inside the safe zone")
+    q.add_argument("--force", action="store_true", help="replace an existing file")
+    q.add_argument("--json", action="store_true")
+    q.set_defaults(fn=cmd_design)
+    q = dsp.add_parser("render", help="render a spec to PNG (and JPEG or WebP) for each preset it exports")
+    q.add_argument("spec", help="the design spec (JSON)")
+    q.add_argument("--out", metavar="PATH", help="one image file, or a folder (default ./polycrew-design/<spec name>/)")
+    q.add_argument("--preset", action="append", metavar="ID", help="render for this preset instead of the spec's exports (repeatable)")
+    q.add_argument("--format", action="append", choices=("png", "jpg", "jpeg", "webp"), help="a file format (repeatable; default png)")
+    q.add_argument("--quality", type=int, default=90, help="JPEG and WebP quality (default 90)")
+    q.add_argument("--force", action="store_true", help="render a target even when the lint finds errors")
+    q.add_argument("--json", action="store_true")
+    q.set_defaults(fn=cmd_design)
+    q = dsp.add_parser("lint", help="check a spec: overflow, safe zone, contrast on the pixels behind the text, small text, fonts, logo space; writes no file")
+    q.add_argument("spec")
+    q.add_argument("--preset", action="append", metavar="ID", help="check for this preset instead of the spec's exports (repeatable)")
+    q.add_argument("--strict", action="store_true", help="warnings fail too (exit 1)")
+    q.add_argument("--json", action="store_true")
+    q.set_defaults(fn=cmd_design)
+    q = dsp.add_parser("presets", help="the platform presets: size, safe zone, source and the date it was read")
+    q.add_argument("--find", metavar="WORDS", help="words in the id, platform or use")
+    q.add_argument("--id", metavar="ID")
+    q.add_argument("--json", action="store_true")
+    q.set_defaults(fn=cmd_design)
+    q = dsp.add_parser("fonts", help="list the usable fonts, or save an open-licence font")
+    fsp = q.add_subparsers(dest="fonts_cmd")
+    r = fsp.add_parser("list", help="the fonts a spec can use: its fonts/ folder, the fetched ones, the system's")
+    r.add_argument("--find", metavar="NAME")
+    r.add_argument("--json", action="store_true")
+    r.set_defaults(fn=cmd_design, design_cmd="fonts")
+    r = fsp.add_parser("fetch", help="download a .ttf or .otf font and its licence text into %s's fonts folder (https only)" % brand.NAME)
+    r.add_argument("url", help="the font file (.ttf or .otf)")
+    r.add_argument("--licence", "--license", required=True, metavar="URL", help="the licence text, saved beside the font")
+    r.add_argument("--name", metavar="FAMILY", help="the folder name (default: the family in the file)")
+    r.add_argument("--accept-unrecognised-licence", action="store_true", help="keep a font whose licence text is not a known open licence (you have read it)")
+    r.add_argument("--json", action="store_true")
+    r.set_defaults(fn=cmd_design, design_cmd="fonts")
+    q.set_defaults(fn=lambda a: (q.print_help(), 2)[1])
     p.set_defaults(fn=lambda a: (p.print_help(), 2)[1])
 
     p = sp.add_parser("check", help="read a report or an answer and flag claims with no evidence beside them (tests pass, done, pushed, "

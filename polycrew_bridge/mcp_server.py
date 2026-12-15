@@ -9,7 +9,7 @@ import subprocess
 import sys
 import threading
 
-from . import brand, book, core, council, eye, frames, image, notes, registry, review, router, runs, truth, view
+from . import brand, book, core, council, design, eye, frames, image, notes, registry, review, router, runs, truth, view
 
 PROTOCOLS = ("2025-06-18", "2025-03-26", "2024-11-05")
 MAX_WAIT = 600
@@ -133,6 +133,25 @@ TOOLS = [
          "file": {"type": "string", "description": "Absolute path of a file to check instead of text."},
          "root": {"type": "string", "description": "Absolute path of the folder relative paths are read from (default: the server's working folder)."},
          "kind": {"type": "string", "enum": ["answer", "report", "delivery"]}}}},
+    {"name": "bridge_design",
+     "description": "Logos, banners and social cards as layers of data, typeset from real fonts and rendered with Pillow (the optional studio "
+                    "extra; without it every action except new, presets and fonts_list says what to install). A spec holds a canvas "
+                    "(a platform preset id or a size), a palette, fonts and layers: fills, a text-free plate picture (make one with "
+                    "bridge_image), a scrim, shapes, text blocks and a logo. Words are always typeset here, never drawn by an image "
+                    "model. Actions: new (a starter spec for a preset), lint (overflow, safe zone, contrast against the pixels behind the "
+                    "text, small text, fonts, logo space; writes nothing), render (PNG, JPG or WebP for each preset; a target with lint "
+                    "errors is skipped unless force), presets (sizes and safe zones with their source and read date), fonts_list, "
+                    "fonts_fetch (an open-licence .ttf or .otf at an https address and its licence text).",
+     "inputSchema": {"type": "object", "required": ["action"], "properties": {
+         "action": {"type": "string", "enum": ["new", "lint", "render", "presets", "fonts_list", "fonts_fetch"]},
+         "spec": {"description": "lint, render: the spec as an object, or the absolute path of a spec file."},
+         "preset": {"type": "string", "description": "new: the preset id. presets: one id."},
+         "presets": {"type": "array", "items": {"type": "string"}, "description": "lint, render: preset ids to use instead of the spec's exports."},
+         "out": {"type": "string", "description": "new: the spec file to write. render: one image file or a folder."},
+         "plate": {"type": "string"}, "logo": {"type": "string"}, "find": {"type": "string"},
+         "format": {"type": "array", "items": {"type": "string", "enum": ["png", "jpg", "webp"]}}, "quality": {"type": "integer"},
+         "force": {"type": "boolean"}, "url": {"type": "string", "description": "fonts_fetch: the font file address."},
+         "licence": {"type": "string", "description": "fonts_fetch: the licence text address."}}}},
     {"name": "bridge_list",
      "description": "Recent bridge sessions and runs. running_only=true: only the agents that are waiting or working right now, "
                     "with how long and what each is doing.",
@@ -430,6 +449,40 @@ def _call(name, a, progress, cancelled):
         if not os.path.isdir(root):
             raise core.BridgeError("root %s is not a folder" % root, code=2, kind="usage")
         return truth.text_of(truth.check(text, root=root, kind=a.get("kind") or "answer"), label), False
+    if name == "bridge_design":
+        act = a.get("action")
+        if act == "presets":
+            rows = [design.need_preset(a["preset"])] if a.get("preset") else design.find_presets(a.get("find"))
+            return "\n".join(design.preset_line(p) for p in rows) or "(no preset matches)", False
+        if act == "new":
+            spec = design.starter(a.get("preset") or "", plate=a.get("plate"), logo=a.get("logo"))
+            if a.get("out"):
+                out = os.path.abspath(os.path.expanduser(a["out"]))
+                if os.path.exists(out):
+                    raise core.BridgeError("%s exists: name another file" % out, code=1, kind="refused")
+                with open(out, "w", encoding="utf-8") as f:
+                    f.write(json.dumps(spec, indent=1, ensure_ascii=False) + "\n")
+                return "wrote %s" % out, False
+            return json.dumps(spec, indent=1, ensure_ascii=False), False
+        if act == "fonts_list":
+            try:
+                rows = [f for f in design.catalog(os.getcwd()) if not a.get("find") or a["find"].lower() in f["family"].lower()]
+                return design.fonts_text(rows), False
+            except core.BridgeError:
+                return design.fonts_text(design.font_files(os.getcwd()), plain=True), False
+        if act == "fonts_fetch":
+            got = design.fetch_font(a.get("url"), a.get("licence"))
+            return "saved %s (%s %s); licence %s; use it as \"%s:400\"" % (got["path"], got["family"], got["style"], got["licence"], got["family"]), False
+        if act in ("lint", "render"):
+            if a.get("spec") is None:
+                raise core.BridgeError("give the spec: an object, or the path of a spec file", code=2, kind="usage")
+            if act == "lint":
+                res = design.lint(a["spec"], only=a.get("presets"))
+                return design.lint_text(res), not res["ok"]
+            res = design.render(a["spec"], out=a.get("out"), only=a.get("presets"), formats=a.get("format") or ["png"],
+                                quality=int(a.get("quality") or 90), force=bool(a.get("force")))
+            return design.render_text(res), not res["ok"]
+        raise core.BridgeError("action is new, lint, render, presets, fonts_list or fonts_fetch", code=2, kind="usage")
     if name == "bridge_grade":
         rows = book.grade_any(a.get("run") or "", a.get("grade"), a.get("note"), a.get("kind"))
         return "\n".join("graded %s: %d of 5 (%s%s, %s task)" % (got["run"], got["grade"], got["target"], " " + got["model"] if got.get("model") else "",
