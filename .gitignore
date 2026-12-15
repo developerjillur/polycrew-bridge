@@ -9,6 +9,16 @@
 !/Makefile
 !/pyproject.toml
 !/setup.sh
+!/docs/
+/docs/*
+!/docs/*.md
+!/docs/media/
+/docs/media/*
+!/docs/media/*.png
+!/docs/media/*.svg
+!/docs/media/licenses/
+/docs/media/licenses/*
+!/docs/media/licenses/*.txt
 !/bin/
 /bin/*
 !/bin/polycrew
